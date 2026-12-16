@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poster (Hunch example reference)</title>
+<!-- The source of examples/poster.png, the example reference image for a reference card.
+     Rebuild it with: node skills/hunch/scripts/shoot.mjs --file examples/poster.html --viewport 1600x1000 --out examples/poster.png -->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1600px;height:1000px;overflow:hidden}
+  body{position:relative;background:#0b0b0e;color:#ececf0;-webkit-font-smoothing:antialiased;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .glow{position:absolute;inset:0;background:radial-gradient(900px 640px at 78% 34%,rgba(64,70,140,.55),transparent 70%),
+    radial-gradient(700px 500px at 10% 110%,rgba(120,60,40,.25),transparent 70%)}
+  .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:80px 80px}
+  .grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .eyebrow{position:absolute;left:120px;top:240px;font-size:15px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(236,236,240,.55);
+    display:flex;align-items:center;gap:14px}
+  .dot{width:12px;height:12px;border-radius:50%;background:#FF9F0A}
+  h1{position:absolute;left:112px;top:290px;font-size:168px;line-height:.88;font-weight:700;letter-spacing:-.055em}
+  .body{position:absolute;left:120px;top:640px;width:500px;font-size:22px;line-height:1.5;color:rgba(236,236,240,.6)}
+  .orb{position:absolute;left:1060px;top:420px;width:380px;height:380px;border-radius:50%;
+    background:conic-gradient(from 200deg,#2b5cff,#9b4dff,#ff6a3d,#2b5cff);filter:blur(6px)}
+  .card{position:absolute;left:1000px;top:600px;width:440px;height:240px;border-radius:20px;padding:30px 32px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%)}
+  .card .lbl{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(236,236,240,.55)}
+  .card .num{font-size:84px;font-weight:600;letter-spacing:-.04em;margin-top:10px}
+  .card .num span{font-size:26px;letter-spacing:0;color:rgba(236,236,240,.55);margin-left:6px}
+  .foot{position:absolute;left:120px;bottom:70px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:rgba(236,236,240,.35)}
+</style>
+</head>
+<body>
+  <div class="glow"></div><div class="grid"></div>
+  <div class="eyebrow" id="r-eyebrow"><span class="dot"></span>Series 04 · Field notes</div>
+  <h1 id="r-headline">Quiet<br>machines</h1>
+  <p class="body" id="r-body">Tools that stay out of the way: slow, precise and almost silent. A study in restraint.</p>
+  <div class="orb" id="r-orb"></div>
+  <div class="card" id="r-card"><div class="lbl">Response time</div><div class="num">42<span>ms</span></div></div>
+  <div class="foot">Hunch · example reference</div>
+  <div class="grain"></div>
+</body>
+</html>

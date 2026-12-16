@@ -1,0 +1,20 @@
+{
+  "title": "Plan card: what does 'flat' mean?",
+  "said": "the card looks flat",
+  "dimension": "Surface",
+  "question": "Which one is closest to what you mean?",
+  "source": "plan-card.html",
+  "query": "headless=1",
+  "aspect": "4/3",
+  "variants": [
+    {"id": "A", "term": "Current", "plain": "as it is now", "set": {}},
+    {"id": "B", "term": "Elevation", "plain": "the card floats above the page, with a soft shadow", "set": {"--elevation": 0.9}},
+    {"id": "C", "term": "Tonal contrast", "plain": "darker page, brighter text: a wider range from dark to light", "set": {"--contrast": 1}},
+    {"id": "D", "term": "Glass layering", "plain": "colour behind a frosted card, so you see layers", "set": {"--layer": 1, "--blur": 28}}
+  ],
+  "controls": [
+    {"path": "--elevation", "term": "Elevation", "plain": "how far the card floats", "min": 0, "max": 1, "step": 0.01},
+    {"path": "--contrast", "term": "Tonal contrast", "plain": "how dark the page is and how bright the text", "min": 0, "max": 1, "step": 0.01},
+    {"path": "--blur", "term": "Backdrop blur", "plain": "how frosted the card is", "min": 0, "max": 40, "step": 1, "unit": "px"}
+  ]
+}

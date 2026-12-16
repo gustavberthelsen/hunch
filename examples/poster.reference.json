@@ -1,0 +1,45 @@
+{
+  "title": "Poster: 'calm but techy'",
+  "image": "poster.png",
+  "said": "calm but techy",
+  "summary": "A **low-key, restrained** dark poster: one huge tightly tracked headline on the left, lots of empty space, and a single **frosted-glass** card over a colourful blurred orb on the right.",
+  "regions": [
+    {"id": 1, "label": "headline", "box": [0.07, 0.29, 0.419, 0.296]},
+    {"id": 2, "label": "eyebrow with accent dot", "box": [0.075, 0.24, 0.182, 0.018]},
+    {"id": 3, "label": "glass card", "box": [0.625, 0.6, 0.275, 0.24]},
+    {"id": 4, "label": "blurred orb", "box": [0.662, 0.42, 0.237, 0.38]}
+  ],
+  "dimensions": [
+    {"name": "Typography", "terms": [
+      {"term": "Tight tracking", "plain": "letters in the headline sit very close together", "regions": [1],
+       "prompt": "display headline with tight negative tracking (about -0.05em)"},
+      {"term": "Scale contrast", "plain": "the headline is many times bigger than everything else", "regions": [1],
+       "prompt": "strong scale contrast: one headline roughly 7x the body size"},
+      {"term": "All-caps eyebrow", "plain": "a small, widely spaced capitals label above the headline", "regions": [2],
+       "prompt": "small all-caps eyebrow label with wide letter spacing"},
+      {"term": "Serif display type", "plain": "letters with small feet: not what this is", "near_miss": true}
+    ]},
+    {"name": "Light & colour", "terms": [
+      {"term": "Low-key palette", "plain": "mostly dark tones, nothing bright except the type", "prompt": "low-key, near-black palette"},
+      {"term": "Single accent", "plain": "one small orange dot is the only accent colour", "regions": [2],
+       "prompt": "one accent colour used once, as a small dot"},
+      {"term": "High-key", "plain": "light and airy overall: the opposite of this", "near_miss": true}
+    ]},
+    {"name": "Surface", "terms": [
+      {"term": "Backdrop blur (glass)", "plain": "the card frosts the colourful orb behind it", "regions": [3, 4],
+       "prompt": "frosted-glass card (backdrop blur ~34px) over a vivid blurred shape"},
+      {"term": "Hairline border", "plain": "a 1px faint light edge around the card", "regions": [3],
+       "prompt": "1px hairline border at low opacity"},
+      {"term": "Drop shadow", "plain": "a dark shadow under the card: there isn't one", "near_miss": true}
+    ]},
+    {"name": "Composition", "terms": [
+      {"term": "Negative space", "plain": "large empty areas, especially top right and bottom", "prompt": "generous negative space"},
+      {"term": "Asymmetric split", "plain": "heavy text on the left, one object on the right", "prompt": "asymmetric split layout: text left, one visual right"},
+      {"term": "Centred layout", "plain": "everything on the middle axis: not this", "near_miss": true}
+    ]},
+    {"name": "Texture", "terms": [
+      {"term": "Grain", "plain": "very fine noise over the dark background", "prompt": "subtle film grain over the background"},
+      {"term": "Background grid", "plain": "a faint 1px square grid behind everything", "prompt": "faint 1px background grid"}
+    ]}
+  ]
+}

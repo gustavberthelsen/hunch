@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan card (Hunch example)</title>
+<!-- A small parametric page for the compare example. Its look is driven by CSS custom properties, and
+     window.__tweak lets a Hunch compare page set them in each tile. -->
+<style>
+  :root{
+    --elevation:0;      /* 0..1  how far the card floats: shadow + lighter fill */
+    --contrast:0.15;    /* 0..1  tonal range: darker page, brighter text */
+    --layer:0;          /* 0..1  colour behind the card (shows the glass) */
+    --blur:0px;         /* backdrop blur of the card */
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden;
+    background:color-mix(in srgb,#000 calc(var(--contrast)*100%),#2c2c30);
+    color:color-mix(in srgb,#fff calc(62% + var(--contrast)*38%),#2c2c30)}
+  .blob{position:fixed;border-radius:50%;filter:blur(30px);opacity:var(--layer);pointer-events:none}
+  .b1{width:46vmin;height:46vmin;left:calc(50% - 30vmin);top:calc(50% - 30vmin);background:#0A84FF}
+  .b2{width:38vmin;height:38vmin;left:calc(50% + 2vmin);top:calc(50% - 4vmin);background:#BF5AF2}
+  .b3{width:20vmin;height:20vmin;left:calc(50% + 6vmin);top:calc(50% - 26vmin);background:#FF9F0A}
+  .card{position:relative;width:min(380px,80vw);padding:32px;border-radius:20px;
+    background:color-mix(in srgb,#fff calc(var(--elevation)*9% + var(--layer)*4%),color-mix(in srgb,#2c2c30 calc(100% - var(--layer)*70%),transparent));
+    border:1px solid rgba(255,255,255,calc(.06 + var(--layer)*.1));
+    -webkit-backdrop-filter:blur(var(--blur)) saturate(calc(100% + var(--layer)*60%));backdrop-filter:blur(var(--blur)) saturate(calc(100% + var(--layer)*60%));
+    box-shadow:0 calc(var(--elevation)*30px) calc(var(--elevation)*70px) rgba(0,0,0,calc(var(--elevation)*.75)),
+               0 calc(var(--elevation)*2px) calc(var(--elevation)*6px) rgba(0,0,0,calc(var(--elevation)*.4))}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+  h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px}
+  .price{font-size:52px;font-weight:700;letter-spacing:-.04em;margin:18px 0 4px}
+  .price span{font-size:16px;font-weight:500;letter-spacing:0;opacity:.6}
+  ul{list-style:none;margin:20px 0 26px;display:grid;gap:10px;font-size:15px}
+  li{display:flex;gap:10px;align-items:center;opacity:.85}
+  li::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+  button{width:100%;min-height:44px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:600;
+    background:#0A84FF;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <main class="card">
+    <div class="eyebrow">Studio plan</div>
+    <h1>For small teams</h1>
+    <div class="price">€24 <span>/ month</span></div>
+    <ul><li>Unlimited projects</li><li>Shared libraries</li><li>Version history, 90 days</li></ul>
+    <button>Start free trial</button>
+  </main>
+<script>
+  // Hunch compare pages call apply({ '--elevation': 0.9, '--blur': '28px' }) and get('--elevation').
+  window.__tweak = {
+    ready: true,
+    apply(o) { for (const k in o) document.documentElement.style.setProperty(k, o[k]); },
+    get(p) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(p)); },
+  };
+</script>
+</body>
+</html>

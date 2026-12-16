@@ -1,0 +1,14 @@
+{
+  "name": "hunch",
+  "description": "Hunch: show, pick, name, remember. A shared visual vocabulary between you and Claude Code.",
+  "owner": {
+    "name": "gustavberthelsen"
+  },
+  "plugins": [
+    {
+      "name": "hunch",
+      "source": "./",
+      "description": "Reference cards, compare pages and a visual lexicon that learns what your words mean. Needs the Sticky VS Code extension (0.3.0+) to save results."
+    }
+  ]
+}

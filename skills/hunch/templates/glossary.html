@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual glossary</title>
+<style>
+  :root{
+    --bg:#000; --text:#f5f5f7; --muted:rgba(245,245,247,.62); --faint:rgba(245,245,247,.4);
+    --glass:rgba(28,28,30,.58); --glass-2:rgba(255,255,255,.06); --border:rgba(255,255,255,.14);
+    --blue:#0A84FF; --green:#30D158; --orange:#FF9F0A; --purple:#BF5AF2;
+    --ease:cubic-bezier(0.25,0.46,0.45,0.94);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  }
+  [data-theme="light"]{ --bg:#f2f2f7; --text:#1d1d1f; --muted:rgba(29,29,31,.62); --faint:rgba(29,29,31,.42);
+    --glass:rgba(255,255,255,.75); --glass-2:rgba(0,0,0,.04); --border:rgba(0,0,0,.1); }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;transition:background .3s var(--ease),color .3s var(--ease)}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .wrap{max-width:1480px;margin:0 auto;padding:32px 28px 80px}
+  header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:22px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  h1{font-size:clamp(28px,3vw,40px);font-weight:600;letter-spacing:-.025em}
+  .lede{margin-top:10px;font-size:15px;color:var(--muted);line-height:1.55;max-width:820px}
+  .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);color:var(--text);display:grid;place-items:center;cursor:pointer;flex:none}
+  .controls{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;margin-bottom:12px;
+    background:linear-gradient(var(--bg) 70%,transparent)}
+  .search{flex:1;min-width:240px;max-width:420px;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2)}
+  .search input{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;outline:none}
+  .chip{min-height:44px;padding:0 14px;border-radius:9999px;border:1px solid var(--border);background:var(--glass-2);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s var(--ease)}
+  .chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .count{font-size:13px;color:var(--faint);margin-left:auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+  .tile{border-radius:20px;border:1px solid var(--border);background:var(--glass);overflow:hidden;display:flex;flex-direction:column;
+    -webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%)}
+  .demo{position:relative;aspect-ratio:16/10;background:#000;overflow:hidden}
+  .demo canvas,.demo img{display:block;width:100%;height:100%;object-fit:cover}
+  .demo .dom{position:absolute;inset:0}
+  .slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px 0;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .slider input{width:100%;height:28px;accent-color:var(--blue);cursor:pointer}
+  .body{padding:10px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .da{font-size:12px;color:var(--faint);font-style:italic}
+  .plain{font-size:14px;color:var(--text);line-height:1.45;opacity:.92}
+  .when,.not{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .when b,.not b{color:var(--text);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:9999px;background:var(--glass-2);border:1px solid var(--border);color:var(--muted)}
+  .tag.mine{border-color:var(--green);color:var(--green)}
+  .copy{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);color:var(--muted);cursor:pointer;display:grid;place-items:center;flex:none}
+  .copy:hover{color:var(--text)}
+  .empty{padding:40px 0;color:var(--muted)}
+  .toast{position:fixed;left:20px;bottom:20px;z-index:1000;padding:10px 16px;border-radius:12px;background:var(--glass);border:1px solid var(--border);font-size:14px;
+    -webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);opacity:0;transform:translateY(10px);transition:all .3s var(--ease);pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Visual Lexicon</div>
+      <h1>Words for what you see</h1>
+      <p class="lede">Every tile is one design word with a live demo. Drag the slider to see what "more" and "less" of it look like. When something you want matches a tile, copy the word into your prompt. A green <span class="tag mine">used by you</span> tag means the word has come up in your own work.</p>
+    </div>
+    <button class="iconbtn" id="theme" aria-label="Switch light or dark mode"><svg class="i" viewBox="0 0 24 24" id="themeIcon"></svg></button>
+  </header>
+  <div class="controls">
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" placeholder="Search a word or a feeling: flat, glow, busy…" aria-label="Search"></label>
+    <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <span class="count" id="count"></span>
+  </div>
+  <section class="grid" id="grid"></section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+ * TERMS: one entry per word. Hunch appends entries here.
+ * { term, alt?: 'the word in your own language', dim, ctx: ['3d'|'web'|'dash'], plain, when, not?, mine?: true (has come up in your work),
+ *   feel?: 'words people use for it, for search',
+ *   demo: '<name of a function in DEMOS>' OR crop: 'crops/<file>.png', lo?, hi? (slider end labels) }
+ * ====================================================================== */
+const TERMS = [
+  { term: 'Foreshortening', dim: 'Depth', ctx: ['3d'], demo: 'foreshortening', lo: 'facing you', hi: 'turned away',
+    plain: 'Things bunch up and shrink as they turn away from you, which reads as volume.',
+    when: 'something looks <b>flat</b> or like a drawing rather than an object.', not: 'shrinking with distance alone; this is about the angle.', feel: 'flat depth 3d volume' },
+  { term: 'Fresnel rim light', dim: 'Light & colour', ctx: ['3d'], demo: 'fresnel', lo: 'even', hi: 'edges glow',
+    plain: 'Edges glow where a surface is seen edge-on; faces seen straight on stay darker.',
+    when: 'you want <b>glowing outlines</b> that come from the shape itself.', not: 'a painted glow or bloom around the object.', feel: 'glow outline edge bright rim' },
+  { term: 'Additive blending', dim: 'Rendering', ctx: ['3d', 'web'], demo: 'additive', lo: 'normal', hi: 'additive',
+    plain: 'Overlapping parts add up and get brighter, like light, instead of covering each other.',
+    when: 'you want a <b>see-through, luminous</b> look where layers cross.', not: 'transparency alone; plain transparency gets darker or muddier where things overlap.', feel: 'glow overlap light see-through luminous' },
+  { term: 'Moiré', dim: 'Texture', ctx: ['3d', 'web'], demo: 'moire', lo: 'aligned', hi: 'crossed',
+    plain: 'A shimmering wave pattern that appears where two fine line patterns cross.',
+    when: 'you like the <b>shimmer</b> in fine line-work or mesh.', not: 'noise or grain; moiré has a structure and waves.', feel: 'shimmer wave interference pattern' },
+  { term: 'Depth fade', dim: 'Depth', ctx: ['3d'], demo: 'depthfade', lo: 'none', hi: 'strong',
+    plain: 'Parts further away are dimmer, so layers separate. Also called atmospheric perspective.',
+    when: 'layers <b>blend together</b> and you can\'t tell front from back.', not: 'depth of field, which blurs; depth fade only dims.', feel: 'far dim fog layers separate atmosphere' },
+  { term: 'Thin-film iridescence', dim: 'Light & colour', ctx: ['3d'], demo: 'iridescence', lo: 'silver', hi: 'oil-slick',
+    plain: 'An oil-slick or soap-bubble sheen whose colour shifts with the viewing angle.',
+    when: 'you want <b>a whisper of colour</b> on something mostly silver.', not: 'a rainbow gradient fill; iridescence follows the surface.', feel: 'sheen rainbow oil soap shimmer tint' },
+  { term: 'Hairline', dim: 'Rendering', ctx: ['3d', 'web', 'dash'], demo: 'lineweight', lo: 'hairline', hi: 'heavy',
+    plain: 'The thinnest possible line, about 0.5–1px. It gives a precise, delicate, premium feel.',
+    when: 'lines feel <b>clumsy or heavy</b>.', not: 'low opacity; a hairline is thin, not faint.', feel: 'thin delicate fine precise line weight' },
+  { term: 'Low-key / high-key', dim: 'Light & colour', ctx: ['3d', 'web'], demo: 'key', lo: 'low-key', hi: 'high-key',
+    plain: 'Low-key: mostly dark tones with mid-grey light. High-key: mostly light and airy.',
+    when: 'it feels <b>too bright / too harsh</b> (go lower-key) or too gloomy (go higher-key).', not: 'contrast; both can be low or high contrast.', feel: 'dark moody bright airy tone grey' },
+  { term: 'Negative space', dim: 'Composition', ctx: ['3d', 'web', 'dash'], demo: 'negspace', lo: 'filled', hi: 'spacious',
+    plain: 'The empty area around and inside the subject. More of it reads as calm and premium.',
+    when: 'it feels <b>crowded, busy, cheap</b>.', not: 'unused space by accident; negative space is deliberate.', feel: 'empty calm breathing room whitespace busy crowded' },
+  { term: 'Grain', dim: 'Texture', ctx: ['3d', 'web'], demo: 'grain', lo: 'clean', hi: 'grainy',
+    plain: 'Fine noise over a surface that adds tactility and kills digital banding.',
+    when: 'gradients look <b>too digital, plastic or flat</b>.', not: 'moiré, which has a pattern; grain is random.', feel: 'texture film noise analog tactile' },
+  { term: 'Chromatic aberration', dim: 'Light & colour', ctx: ['3d', 'web'], demo: 'chromatic', lo: 'none', hi: 'strong',
+    plain: 'Colour fringes (red and blue) at the edges, as in a real camera lens.',
+    when: 'you want a <b>lens-like, photographic</b> touch.', not: 'iridescence; this sits at edges, offset sideways.', feel: 'fringe rgb lens glitch' },
+  { term: 'Depth of field', dim: 'Depth', ctx: ['3d'], demo: 'dof', lo: 'all sharp', hi: 'shallow',
+    plain: 'Only one distance is sharp; nearer and further parts blur.',
+    when: 'you want <b>focus</b> on one part and a photographic feel.', not: 'depth fade, which dims without blurring.', feel: 'blur focus bokeh photographic' },
+  { term: 'Scale contrast', dim: 'Hierarchy', ctx: ['web', 'dash'], demo: 'scale', lo: 'even', hi: 'dramatic',
+    plain: 'How much bigger the biggest element is than the rest. More contrast gives a clearer focal point.',
+    when: 'nothing <b>stands out</b> or it feels <b>boring / generic</b>.', not: 'bold weight; size and weight are separate levers.', feel: 'hierarchy focal point big boring stand out' },
+  { term: 'Tracking', dim: 'Typography', ctx: ['web', 'dash'], demo: 'tracking', lo: 'tight', hi: 'loose',
+    plain: 'Even spacing between all letters. Tight for big headlines, loose for small caps labels.',
+    when: 'a headline looks <b>loose / amateurish</b>, or small labels feel <b>cramped</b>.', not: 'kerning (single letter pairs) or leading (line spacing).', feel: 'letter spacing type cramped airy' },
+  { term: 'Corner radius', dim: 'Surface', ctx: ['web', 'dash'], demo: 'radius', lo: 'sharp', hi: 'round',
+    plain: 'How rounded corners are. Small = precise and technical, large = soft and friendly.',
+    when: 'it feels <b>too hard</b> or <b>too bubbly</b>.', not: 'border weight.', feel: 'soft sharp round friendly technical' },
+  { term: 'Elevation', dim: 'Surface', ctx: ['web', 'dash'], demo: 'elevation', lo: 'flat', hi: 'lifted',
+    plain: 'How far a card seems to float above the page, shown with shadow and lighter fill.',
+    when: 'a UI feels <b>flat</b> and the layers don\'t separate.', not: 'a border; elevation separates without lines.', feel: 'flat shadow float depth layer card' },
+  { term: 'Backdrop blur (glass)', dim: 'Surface', ctx: ['web'], demo: 'glass', lo: 'clear', hi: 'frosted',
+    plain: 'A panel blurs what is behind it, like frosted glass. The core of Liquid Glass.',
+    when: 'you want <b>layers that feel light</b> but readable.', not: 'transparency; plain transparency stays sharp and busy.', feel: 'frosted glass blur translucent liquid' },
+  { term: 'Accent density', dim: 'Colour', ctx: ['web', 'dash'], demo: 'accent', lo: 'restrained', hi: 'loud',
+    plain: 'How much of the screen uses the accent colour. Less makes each accent mean more.',
+    when: 'it feels <b>loud, busy</b>, or nothing signals importance.', not: 'saturation; one bright accent can still be restrained.', feel: 'colour busy loud calm highlight' },
+];
+
+/* ======================================================================
+ * DEMOS: canvas demos draw(ctx, w, h, t) with t in 0..1, or DOM demos build(el) -> update(t)
+ * ====================================================================== */
+const TAU = Math.PI * 2;
+const cosPal = (x) => [0.62, 0.33, 0.12].map((p) => 0.55 + 0.45 * Math.cos(TAU * (x + p)));
+const DEMOS = {
+  foreshortening(c, w, h, t) {
+    const a = t * 1.35, f = h * 1.5, D = 3, n = 14;
+    c.strokeStyle = 'rgba(235,240,245,.75)'; c.lineWidth = 1;
+    const P = (u, v) => { const y = v * Math.cos(a), z = v * Math.sin(a) + D; return [w / 2 + u * f / z, h / 2 + y * f / z]; };
+    for (let i = 0; i <= n; i++) { const s = -1 + 2 * i / n;
+      c.beginPath(); for (let k = 0; k <= 30; k++) { const p = P(s, -1 + 2 * k / 30); k ? c.lineTo(...p) : c.moveTo(...p); } c.stroke();
+      c.beginPath(); for (let k = 0; k <= 30; k++) { const p = P(-1 + 2 * k / 30, s); k ? c.lineTo(...p) : c.moveTo(...p); } c.stroke(); }
+  },
+  fresnel(c, w, h, t) {
+    const R = h * 0.4, cx = w / 2, cy = h / 2, tilt = 0.45; c.globalCompositeOperation = 'lighter'; c.lineWidth = 1;
+    const seg = (pts) => { for (let i = 1; i < pts.length; i++) { const [x0, y0, n0] = pts[i - 1], [x1, y1, n1] = pts[i];
+      const nd = Math.abs((n0 + n1) / 2), b = 0.18 + t * 2.6 * Math.pow(1 - nd, 2.4);
+      c.strokeStyle = `rgba(220,232,240,${Math.min(1, b)})`; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); } };
+    const proj = (x, y, z) => { const y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt); return [cx + x * R, cy + y2 * R, z2]; };
+    for (let m = 0; m < 22; m++) { const ph = m / 22 * TAU, pts = [];
+      for (let k = 0; k <= 60; k++) { const th = k / 60 * Math.PI; pts.push(proj(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph))); } seg(pts); }
+    for (let l = 1; l < 14; l++) { const th = l / 14 * Math.PI, pts = [];
+      for (let k = 0; k <= 80; k++) { const ph = k / 80 * TAU; pts.push(proj(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph))); } seg(pts); }
+    c.globalCompositeOperation = 'source-over';
+  },
+  additive(c, w, h, t) {
+    const r = h * 0.27, pts = [[w / 2 - r * 0.55, h / 2 - r * 0.3], [w / 2 + r * 0.55, h / 2 - r * 0.3], [w / 2, h / 2 + r * 0.5]];
+    const cols = ['10,132,255', '48,209,88', '191,90,242'];
+    const draw = (mode, alpha) => { c.globalCompositeOperation = mode; pts.forEach(([x, y], i) => { c.fillStyle = `rgba(${cols[i]},${alpha})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }); };
+    draw('source-over', 0.6 * (1 - t)); draw('lighter', 0.6 * t); c.globalCompositeOperation = 'source-over';
+  },
+  moire(c, w, h, t) {
+    c.strokeStyle = 'rgba(235,240,245,.55)'; c.lineWidth = 1;
+    const grating = (ang) => { c.save(); c.translate(w / 2, h / 2); c.rotate(ang); for (let x = -w; x < w; x += 5) { c.beginPath(); c.moveTo(x, -w); c.lineTo(x, w); c.stroke(); } c.restore(); };
+    grating(0); grating(t * 0.2);
+  },
+  depthfade(c, w, h, t) {
+    c.lineWidth = 1.2;
+    for (let i = 0; i < 16; i++) { const d = i / 15, z = 1 + d * 3, amp = h * 0.18 / z, y0 = h * 0.82 - (1 - 1 / z) * h * 0.8;
+      c.strokeStyle = `rgba(230,238,245,${0.9 * (1 - t * 0.95 * d)})`; c.beginPath();
+      for (let k = 0; k <= 80; k++) { const x = k / 80 * w, y = y0 + Math.sin(k / 80 * TAU * 1.5 + i * 0.5) * amp; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  },
+  iridescence(c, w, h, t) {
+    c.lineWidth = 1.2; c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 70; i++) { const s = i / 69, ang = Math.abs(s - 0.5) * 2, film = cosPal(ang * 1.3 + 0.15), silver = [0.84, 0.88, 0.9];
+      const col = silver.map((v, k) => v + (film[k] - v) * t * (0.3 + 0.7 * ang)).map((v) => Math.round(v * 255));
+      c.strokeStyle = `rgba(${col.join(',')},.55)`; c.beginPath();
+      for (let k = 0; k <= 60; k++) { const u = k / 60, x = w * 0.08 + u * w * 0.84, y = h / 2 + Math.sin(u * Math.PI) * (s - 0.5) * h * 0.75 + Math.sin(u * TAU) * h * 0.06; k ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke(); }
+    c.globalCompositeOperation = 'source-over';
+  },
+  lineweight(c, w, h, t) {
+    c.strokeStyle = 'rgba(235,240,245,.85)'; c.lineWidth = 0.5 + t * 4.5;
+    for (let i = 0; i < 18; i++) { c.beginPath(); for (let k = 0; k <= 50; k++) { const u = k / 50, x = u * w, y = h * 0.15 + i * h * 0.04 + Math.sin(u * Math.PI * 2 + i * 0.25) * h * 0.12; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  },
+  key(c, w, h, t) {
+    const img = c.createImageData(w, h), g = 2.6 - t * 2.2, bg = 0.04 + t * 0.82;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = (x - w / 2) / (h * 0.36), dy = (y - h / 2) / (h * 0.36), r2 = dx * dx + dy * dy; let L = bg;
+      if (r2 < 1) { const nz = Math.sqrt(1 - r2), lam = Math.max(0, -0.45 * dx - 0.55 * dy + 0.7 * nz); L = 0.05 + 0.95 * lam; }
+      const v = Math.round(255 * Math.pow(Math.min(1, L), g)), o = (y * w + x) * 4; img.data[o] = v; img.data[o + 1] = v; img.data[o + 2] = v; img.data[o + 3] = 255; }
+    c.putImageData(img, 0, 0);
+  },
+  negspace(c, w, h, t) {
+    const s = 0.95 - t * 0.68, R = h * 0.5 * s; c.strokeStyle = 'rgba(235,240,245,.85)'; c.lineWidth = 1;
+    for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse(w * 0.62, h / 2, R * (1 - i * 0.02), R * 0.62 * (1 - i * 0.03), i * 0.06, 0, TAU); c.stroke(); }
+    c.fillStyle = 'rgba(235,240,245,.7)'; c.fillRect(w * 0.07, h * 0.42, w * 0.2 * (0.6 + 0.4 * s), 4); c.fillRect(w * 0.07, h * 0.5, w * 0.14, 3);
+  },
+  grain(c, w, h, t) {
+    const img = c.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const base = 20 + 110 * (x / w) * (1 - y / h * 0.5), n = (Math.random() - 0.5) * 90 * t, o = (y * w + x) * 4;
+      const v = Math.max(0, Math.min(255, base + n)); img.data[o] = v * 0.85; img.data[o + 1] = v * 0.9; img.data[o + 2] = v; img.data[o + 3] = 255; }
+    c.putImageData(img, 0, 0);
+  },
+  chromatic(c, w, h, t) {
+    const off = t * h * 0.035; c.globalCompositeOperation = 'lighter'; c.lineWidth = Math.max(2, h * 0.02);
+    [['255,0,0', -off], ['0,255,0', 0], ['0,90,255', off]].forEach(([col, dx]) => { c.strokeStyle = `rgb(${col})`; c.beginPath(); c.arc(w / 2 + dx, h / 2, h * 0.3, 0, TAU); c.stroke();
+      c.font = `600 ${h * 0.2}px -apple-system,sans-serif`; c.fillStyle = `rgb(${col})`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Aa', w / 2 + dx, h / 2); });
+    c.globalCompositeOperation = 'source-over';
+  },
+  dof(c, w, h, t) {
+    for (let row = 0; row < 6; row++) { const d = row / 5, z = 1 + d * 2.5, blur = t * Math.abs(d - 0.4) * h * 0.09, r = h * 0.05 / z * 1.6;
+      for (let k = 0; k < 9; k++) { const x = w / 2 + (k - 4) * w * 0.11 / z * 1.5, y = h * 0.85 - (1 - 1 / z) * h * 0.95;
+        const g = c.createRadialGradient(x, y, 0, x, y, r + blur), core = r / (r + blur);
+        g.addColorStop(0, `rgba(235,240,245,${0.95 * core + 0.15})`); g.addColorStop(Math.max(0.01, core * 0.85), `rgba(235,240,245,${0.9 * core + 0.1})`); g.addColorStop(1, 'rgba(235,240,245,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r + blur, 0, TAU); c.fill(); } }
+  },
+  /* ---- DOM demos ---- */
+  scale: { build(el) { el.innerHTML = `<div style="position:absolute;inset:0;padding:8%;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#f5f5f7;font-family:var(--font)">
+      <div class="h" style="font-weight:600;letter-spacing:-.02em;line-height:1">2,4 mio.</div><div style="font-size:13px;opacity:.6">Saved this year</div>
+      <div style="display:flex;gap:18px;margin-top:10px;font-size:13px;opacity:.75"><span>Q1 0,5</span><span>Q2 0,6</span><span>Q3 0,7</span></div></div>`;
+      const hh = el.querySelector('.h'); return (t) => { hh.style.fontSize = (16 + t * 44) + 'px'; }; } },
+  tracking: { build(el) { el.innerHTML = `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f5f5f7">
+      <div class="a" style="font-size:34px;font-weight:600">Launch calmly</div><div class="b" style="font-size:11px;font-weight:600;text-transform:uppercase;opacity:.65">Product · Pricing · About</div></div>`;
+      const a = el.querySelector('.a'), b = el.querySelector('.b'); return (t) => { a.style.letterSpacing = (-0.06 + t * 0.2).toFixed(3) + 'em'; b.style.letterSpacing = (-0.04 + t * 0.3).toFixed(3) + 'em'; }; } },
+  radius: { build(el) { el.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px">
+      <div class="r" style="width:38%;height:56%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)"></div><div class="r" style="width:22%;height:22%;background:#0A84FF"></div></div>`;
+      const rs = el.querySelectorAll('.r'); return (t) => rs.forEach((r) => (r.style.borderRadius = (t * 40) + 'px')); } },
+  elevation: { build(el) { el.style.background = '#1c1c1e'; el.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+      <div class="c" style="width:56%;height:52%;border-radius:16px;background:#1c1c1e;border:1px solid rgba(255,255,255,.06);padding:16px;color:#f5f5f7;font-size:14px">Card</div></div>`;
+      const c = el.querySelector('.c'); return (t) => { c.style.boxShadow = `0 ${t * 24}px ${t * 60}px rgba(0,0,0,${0.15 + t * 0.55}), 0 ${t * 2}px ${t * 6}px rgba(0,0,0,.4)`; c.style.background = `rgb(${28 + t * 24},${28 + t * 24},${30 + t * 24})`; c.style.transform = `translateY(${-t * 6}px)`; }; } },
+  glass: { build(el) { el.innerHTML = `<div style="position:absolute;inset:0;background:#000">
+      <div style="position:absolute;width:40%;height:60%;left:12%;top:12%;border-radius:50%;background:#0A84FF"></div>
+      <div style="position:absolute;width:34%;height:52%;left:48%;top:36%;border-radius:50%;background:#BF5AF2"></div>
+      <div style="position:absolute;width:20%;height:30%;left:66%;top:8%;border-radius:50%;background:#30D158"></div>
+      <div class="g" style="position:absolute;inset:18% 14%;border-radius:20px;border:1px solid rgba(255,255,255,.16);background:rgba(28,28,30,.35);display:flex;align-items:flex-end;padding:14px;color:#fff;font-size:14px;font-weight:600">Glass panel</div></div>`;
+      const g = el.querySelector('.g'); return (t) => { const f = `blur(${t * 40}px) saturate(${100 + t * 80}%)`; g.style.backdropFilter = f; g.style.webkitBackdropFilter = f; }; } },
+  accent: { build(el) { const cells = Array.from({ length: 40 }, (_, i) => `<i style="display:block;border-radius:6px;background:rgba(255,255,255,.1)" data-i="${i}"></i>`).join('');
+      el.innerHTML = `<div style="position:absolute;inset:10%;display:grid;grid-template-columns:repeat(8,1fr);gap:6px">${cells}</div>`;
+      const order = [...Array(40).keys()].sort((a, b) => ((a * 37) % 40) - ((b * 37) % 40)), is = el.querySelectorAll('i');
+      return (t) => { const n = Math.round(1 + t * 23); is.forEach((x) => (x.style.background = 'rgba(255,255,255,.1)')); order.slice(0, n).forEach((i) => (is[i].style.background = '#0A84FF')); }; } },
+};
+
+/* ====================================================================== */
+const ICON = { sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>' };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const root = document.documentElement;
+const setTheme = (t) => { root.dataset.theme = t; $('themeIcon').innerHTML = t === 'dark' ? ICON.sun : ICON.moon; };
+setTheme('dark'); $('theme').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+const tiles = TERMS.map((T) => {
+  const el = document.createElement('article'); el.className = 'tile';
+  const hasSlider = !!T.demo;
+  el.innerHTML = `<div class="demo">${T.crop ? `<img src="${esc(T.crop)}" alt="${esc(T.term)}: example from a reference" loading="lazy">` : ''}</div>
+    ${hasSlider ? `<label class="slider"><span>${esc(T.lo || 'less')}</span><input type="range" min="0" max="1" step="0.01" value="0.65" aria-label="${esc(T.term)}: amount"><span>${esc(T.hi || 'more')}</span></label>` : ''}
+    <div class="body"><div class="top"><div><h3>${esc(T.term)}</h3>${T.alt ? `<div class="da">${esc(T.alt)}</div>` : ''}</div>
+      <button class="copy" aria-label="Copy ${esc(T.term)}" title="Copy word + meaning"><svg class="i" viewBox="0 0 24 24">${ICON.copy}</svg></button></div>
+      <p class="plain">${esc(T.plain)}</p>
+      <p class="when"><b>Say it when</b> ${T.when}</p>${T.not ? `<p class="not"><b>Not the same as</b> ${esc(T.not)}</p>` : ''}
+      <div class="tags"><span class="tag">${esc(T.dim)}</span>${T.ctx.map((c) => `<span class="tag">${c}</span>`).join('')}${T.mine ? '<span class="tag mine">used by you</span>' : ''}</div></div>`;
+  $('grid').appendChild(el);
+  const demo = el.querySelector('.demo'), input = el.querySelector('input');
+  let update = () => {};
+  const D = DEMOS[T.demo];
+  if (typeof D === 'function') {
+    const cv = document.createElement('canvas'); demo.appendChild(cv); const ctx = cv.getContext('2d');
+    const heavy = T.demo === 'key' || T.demo === 'grain';
+    update = (t) => { const r = demo.getBoundingClientRect(), dpr = heavy ? 1 : Math.min(2, devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); D(ctx, w, h, t); };
+  } else if (D && D.build) { const box = document.createElement('div'); box.className = 'dom'; demo.appendChild(box); update = D.build(box); }
+  if (input) { let raf = 0; input.oninput = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update(+input.value)); }; }
+  el.querySelector('.copy').onclick = async () => { try { await navigator.clipboard.writeText(`${T.term} (${T.plain})`); toast(`Copied “${T.term}”`); } catch (e) { toast('Copy failed'); } };
+  return { T, el, draw: () => update(input ? +input.value : 0.65) };
+});
+
+/* lazy first draw + redraw on resize */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const t = tiles.find((x) => x.el === e.target); t && t.draw(); io.unobserve(e.target); } }), { rootMargin: '200px' });
+tiles.forEach((t) => io.observe(t.el));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => tiles.forEach((t) => t.el.style.display !== 'none' && t.draw()), 150); });
+
+/* filters */
+const dims = ['All', ...(TERMS.some((t) => t.mine) ? ['Used by me'] : []), ...new Set(TERMS.map((t) => t.dim))];
+let dimSel = 'All';
+dims.forEach((d) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = d; b.setAttribute('aria-pressed', String(d === 'All'));
+  b.onclick = () => { dimSel = d; document.querySelectorAll('#chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.textContent === d))); filter(); }; $('chips').appendChild(b); });
+$('q').oninput = filter;
+function filter() {
+  const q = $('q').value.trim().toLowerCase(); let n = 0;
+  for (const { T, el, draw } of tiles) {
+    const hay = [T.term, T.alt, T.plain, T.when, T.not, T.feel, T.dim].join(' ').toLowerCase();
+    const ok = (!q || hay.includes(q)) && (dimSel === 'All' || (dimSel === 'Used by me' ? T.mine : T.dim === dimSel));
+    el.style.display = ok ? '' : 'none'; if (ok) { n++; draw(); }
+  }
+  $('count').textContent = `${n} of ${TERMS.length} words`;
+}
+filter();
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+</script>
+</body>
+</html>
