@@ -23,11 +23,11 @@ Design sources: DesignWeaver (dimension palettes from images, CHI '25), Luminate
   - `templates/compare.html`, `templates/reference-card.html`: never edit per use. Write a JSON config and run make_page.py.
 - **Sticky** (VS Code extension, 0.3.0+) shows the pages and saves results. Without it, pages still work but hand results over by clipboard.
 
-If `python3` isn't found (common on Windows), use `python` or `py -3`.
+Every script below lives in `${CLAUDE_SKILL_DIR}/scripts/`: run it as `python3 "${CLAUDE_SKILL_DIR}/scripts/<name>.py" …` (or `node "${CLAUDE_SKILL_DIR}/scripts/shoot.mjs" …`). The short names in the steps (`crop.py`, `result.py`, `lexicon.py`) mean exactly that. If `python3` isn't found (common on Windows), use `python` or `py -3`.
 
 ## Step 0: Always, before any visual work (silent)
 
-1. `python3 "${CLAUDE_SKILL_DIR}/scripts/lexicon.py" find <their key words> --context <3d|web|dash>`
+1. `python3 "${CLAUDE_SKILL_DIR}/scripts/lexicon.py" find <their key words> --context <3d|web|dash|any>`. Key words = the words they actually used ("flat", "premium", "calm"), not filler like "this vibe". Use `any` for photos and anything that isn't 3D, web or a dashboard. If they gave no descriptive words, skip the lookup.
    - **HIGH/MED match:** use the stored meaning and name it in your teach-back ("Reading 'flat' as missing depth cues, like last time").
    - **LOW or ambiguous match:** don't rely on it. Go to Mode C or B.
 2. Read the matching sections of `taste-profile.md` in the data folder. Treat `stable` lines as defaults and `observed` lines as leans.
@@ -46,8 +46,8 @@ Don't open a page for something a single question settles. Don't ask a word ques
 
 ## Mode A: Deconstruct a reference (`/hunch:deconstruct <image>`)
 
-1. **Look properly.** Read the image and get its size (`crop.py --image X --size`). Estimate boxes from the thumbnail (pixel ÷ displayed size = fraction), then crop 3–6 telling areas with `crop.py --image X --box x,y,w,h` and Read the crops. Adjust a box if the crop shows it's off. Detail words (moiré, hatching, grain, tint) come from crops, not from the thumbnail. If crop.py exits with code 3 (no Pillow or sips), work from the whole image.
-2. **Go through every dimension** in `VOCABULARY.md` that applies. Skip what a still image can't show (e.g. Motion). For a mixed image, such as a page mockup with a 3D hero, cover only the part they pointed at unless they say otherwise. 3D: Form, Rendering, Light & colour, Texture, Depth, Composition. Web: add Layout, Typography, Surface, Colour system, Density. For each, pick the **2–4 terms that actually describe this image**. Add 1–3 **near misses** (`"near_miss": true`): plausible words that do *not* fit, so they can rule them out (e.g. *twisted band* when it's really a smooth sheet with holes). Mark best guesses as uncertain in `plain`.
+1. **Look properly.** Read the image and get its size (`crop.py --image X --size`). Estimate boxes as fractions (pixel position ÷ the image size from `--size`), then crop 3–6 telling areas with `crop.py --image X --box x,y,w,h --out <scratch folder>/crop-N.png` and Read the crops. Adjust a box if the crop shows it's off. Detail words (moiré, hatching, grain, tint) come from crops, not from the thumbnail. If crop.py exits with code 3 (no Pillow or sips), work from the whole image.
+2. **Go through every dimension** in `VOCABULARY.md` that applies. Skip what a still image can't show (e.g. Motion). For a mixed image, such as a page mockup with a 3D hero, cover only the part they pointed at unless they say otherwise. Typical sets: **3D / generative**: Form, Rendering, Light & colour, Texture, Depth, Composition. **Web / UI**: Layout, Hierarchy, Typography, Surface, Colour system, Density, plus Light & colour, Texture or Composition where they show. **Photos** (interiors, products, fashion, places): Materials & finish, Light & colour, Form, Texture, Composition, Styling. **Dashboards**: Encoding, Ink & emphasis, Layout, Colour. A dimension or term outside the bank is fine when it's an established word people in that field use (e.g. *wood grain*, *patina*); see rule 5. For each, pick the **2–4 terms that actually describe this image**. Add 1–3 **near misses** (`"near_miss": true`): plausible words that do *not* fit, so they can rule them out (e.g. *twisted band* when it's really a smooth sheet with holes). Mark best guesses by ending `plain` with "(I think)".
 3. Write a config (in a temp or scratch folder), then build the page next to the image:
    ```json
    {
@@ -64,8 +64,9 @@ Don't open a page for something a single question settles. Don't ask a word ques
      ]
    }
    ```
-   - `box` = `[x, y, w, h]` as fractions of the image. Measure from crops, not guesses. `plain` = at most ~14 words of everyday language, in the user's language. `prompt` = the build-prompt fragment for when they keep the term.
-   - `python3 "${CLAUDE_SKILL_DIR}/scripts/make_page.py" reference --config cfg.json --out "<image dir>/<name>.reference.html"`
+   - `box` = `[x, y, w, h]` as fractions of the image. Measure from crops, not guesses. Draw 3–6 regions for the parts that carry the look; terms about the whole image (palette, negative space) need no region. `plain` = at most ~14 words of everyday language, in the user's language. `prompt` = the build-prompt fragment for when they keep the term. `summary` is one or two sentences; `**bold**` works in it.
+   - `"image"` is a path **relative to the output page**, not to the config. Build the page in the same folder as the image. If the image is outside the project (e.g. in Downloads), copy it into the project first, because Sticky only opens files inside an open folder.
+   - `python3 "${CLAUDE_SKILL_DIR}/scripts/make_page.py" reference --config cfg.json --out "<image dir>/<name>.reference.html"`, then keep the config (see "Keep the config").
    - A full example: `${CLAUDE_SKILL_DIR}/../../examples/poster.reference.json`.
 4. **Open it yourself** (see "Opening pages"), and tell them in 2 lines: mark Keep / Don't care / Avoid, use **Point at something** for anything they like but can't name, then press **Save brief** and say "done".
 5. **Read the result:** `result.py --file "<card>.html"`. For every **point** box, run `crop.py` and look at it, then name it: that's the translation. Present the result: kept terms → build prompt, avoided terms → explicit negatives, points → "P1 is *thin-film iridescence*: the oil-slick sheen on the fold. Right?"
@@ -96,7 +97,8 @@ Don't open a page for something a single question settles. Don't ask a word ques
    }
    ```
    - `query`: `headless=1` stops Sticky's note overlay from loading inside each tile. Add the source's own "hide UI" flag here if it has one.
-   - `python3 "${CLAUDE_SKILL_DIR}/scripts/make_page.py" compare --config cfg.json --out "<source dir>/<name>.compare.html"`
+   - `source` / `src` paths are relative to the output page: build it in the source's folder.
+   - `python3 "${CLAUDE_SKILL_DIR}/scripts/make_page.py" compare --config cfg.json --out "<source dir>/<name>.compare.html"`, then keep the config (see "Keep the config").
 4. **Check before showing.** `node "${CLAUDE_SKILL_DIR}/scripts/shoot.mjs" --file <page> --viewport 1600x1000 --full` (add `--wait 3000` for WebGL), then Read the PNG it prints. The variants must be **visibly different at tile size**. If two look alike, exaggerate the values: a compare page that needs squinting is useless. Fix any console errors it lists. Exit code 3 means Playwright is missing: skip the check, and mention the install line it printed once.
 5. **Open it yourself** (see "Opening pages"). Tell them in 2 lines: pick the closest (keys 1–4 work), fine-tune with the sliders, optionally say in their own words what's different or which is the odd one out, then **Use this**.
 6. **Read the result:** `result.py --file "<page>.html"`. Translate: "You picked **B, elevation**, and pushed it to 0.9. So by 'flat' you mean *the card doesn't separate from the page*, not low contrast." If they wrote words, those words go in the lexicon's "You say" column. If they picked **none**, ask one question about the odd one out, then make a second round with new readings (max 2 rounds, then talk it through).
@@ -147,7 +149,7 @@ Copy each page's config to `<page dir>/.review/<page stem>.config.json` (e.g. `.
 2. **One dimension per compare**, 4 variants max, every variant labelled with the term it tests plus a plain line. A baseline is included.
 3. **Visible differences only.** Screenshot-check compare pages before showing them.
 4. **Their words are data.** Store their exact phrasing, in whatever language, in "You say". Never "correct" it.
-5. **Honest vocabulary.** If you're unsure a term is right, say so ("I think this is called *anisotropic highlight*; worth checking"). Never invent terms.
+5. **Honest vocabulary.** `VOCABULARY.md` is a starting point, not a whitelist: use any established term people in that field would recognise. Never coin a word of your own or present a description as if it were a term. If you're unsure a term is right, say so ("I think this is called *anisotropic highlight*; worth checking").
 6. **Cheap first:** lexicon hit > Mode C > Mode B > Mode A.
 7. Write configs to a temp or scratch folder and pages next to the source. The templates carry their own style (dark-first, light toggle); don't restyle them per use.
 

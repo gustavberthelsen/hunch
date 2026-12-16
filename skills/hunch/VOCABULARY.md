@@ -52,7 +52,21 @@ Common feedback words and what they usually mean. Check `lexicon.md` first: thei
 
 **Interaction & motion**: hover state · micro-interaction · transition easing · scroll-linked animation · reveal on scroll · reduced motion
 
-## 4. Dashboards and charts
+## 4. Photos: interiors, products, fashion, places
+
+**Materials & finish**: matte vs gloss / lacquer · satin · brushed metal · polished chrome · patina (aged surface) · raw / unfinished · wood grain (oak, walnut, ash) · stone (marble, travertine, terrazzo) · linen / bouclé / wool · rattan / cane · gilt · glass (clear, frosted, fluted) · plaster / limewash (soft, uneven wall finish) · painted panelling
+
+**Light & colour**: natural daylight · soft / diffuse light (no hard shadows) · hard light (crisp shadows) · golden hour (low warm sun) · high-key vs low-key · warm vs cool white · neutral base + one accent · earthy / muted palette · tonal (one colour in many shades) · desaturated
+
+**Form**: curved vs rectilinear · organic vs geometric · chunky vs slender proportions · rounded edges · sculptural (one object as a statement) · symmetry vs asymmetry
+
+**Texture**: smooth vs tactile · layered textiles · visible weave · grain / film grain (in the photo itself)
+
+**Composition**: rule of thirds · leading lines (lines that pull the eye in) · symmetry / centred · framing (a doorway or object framing the subject) · foreground / background layering · negative space · cropping / bleed · eye-level vs high / low angle · wide vs tight shot
+
+**Styling**: minimal vs maximal · curated clutter · Scandinavian (light wood, white, functional) · mid-century (tapered legs, warm wood, 1950s–60s shapes) · japandi (Japanese + Scandinavian calm) · industrial · classic / traditional · eclectic (mixed periods). Style labels are loose: pair each with the concrete qualities you see.
+
+## 5. Dashboards and charts
 
 **Encoding**: bar · line · area · dot / strip · heatmap · small multiples · sparkline · KPI / stat tile · bullet chart
 
