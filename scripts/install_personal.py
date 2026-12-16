@@ -40,6 +40,9 @@ def read_marker(folder):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="Install Hunch as personal Claude Code skills.")
     ap.add_argument("--claude-dir", help="Claude Code config folder (default: $CLAUDE_CONFIG_DIR or ~/.claude)")
     ap.add_argument("--uninstall", action="store_true", help="remove what this script installed")

@@ -222,7 +222,7 @@ class InstallPersonalTest(Tmp):
     def install(self, *args):
         claude = self.tmp / "home" / ".claude"
         r = subprocess.run([sys.executable, str(REPO / "scripts" / "install_personal.py"), "--claude-dir", str(claude), *args],
-                           capture_output=True, text=True, encoding="utf-8")
+                           capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         return r, claude
 
     def test_install_update_uninstall(self):
