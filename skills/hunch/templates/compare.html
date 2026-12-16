@@ -103,6 +103,38 @@
     -webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);transition:all .3s var(--ease)}
   .toast.on{opacity:1;transform:translate(0,0)}
   .toast code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  /* view: tiles side by side, or flip one at a time at full width */
+  .viewseg{display:flex;padding:3px;border-radius:9999px;border:1px solid var(--border);background:var(--glass-2)}
+  .bar .viewseg button{min-height:38px;padding:0 14px;border:0;border-radius:9999px;background:transparent;color:var(--muted);font-size:13px}
+  .bar .viewseg button[aria-pressed="true"]{background:var(--glass);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+  .flipnav{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .flipnav.on{display:flex}
+  .flipnav{scroll-margin-top:84px}
+  .flipnav button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);color:var(--muted);
+    font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .flipnav button b{color:var(--text)}
+  .flipnav button[aria-current="true"]{border-color:var(--blue);color:var(--text);box-shadow:0 0 0 1px var(--blue)}
+  .flipnav .keys{margin-left:auto;align-self:center;font-size:12px;color:var(--faint)}
+  .grid.flip{--cols:1 !important}
+  .grid.flip .tile{transition:none}
+  .grid.flip .tile:not(.shown){display:none}
+  .grid.flip .frame{aspect-ratio:auto;height:max(360px,calc(100vh - 290px))}
+  /* pins, values line, seed */
+  .card h2 .spacer{flex:1}
+  .small{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px}
+  .small:hover{background:var(--glass)}
+  .small:disabled{opacity:.45;cursor:not-allowed}
+  .values{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .values code{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pins{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pins:empty{display:none}
+  .pinchip{display:inline-flex;align-items:center;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);overflow:hidden}
+  .pinchip button{min-height:44px;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer;padding:0 12px}
+  .pinchip button:hover{background:var(--glass)}
+  .pinchip .x{color:var(--faint);padding:0 12px 0 4px}
+  .seed{display:flex;align-items:center;gap:10px;margin-top:4px}
   @media (max-width:760px){ .bar{flex-wrap:wrap;border-radius:20px;width:auto} .bar .status{flex-basis:100%} }
   @media (max-width:900px){ .grid{--cols:1 !important} .panel{grid-template-columns:1fr} .wrap{padding:18px 16px 150px} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
@@ -126,16 +158,24 @@
   <span id="vtBadge"></span>
   <span class="status" id="status">Pick the one closest to what you mean</span>
   <label class="toggle" id="syncWrap" hidden><input type="checkbox" id="sync" checked> Rotate together</label>
+  <div class="viewseg" role="group" aria-label="View">
+    <button id="vTiles" aria-pressed="true" title="All variants side by side">Tiles</button>
+    <button id="vFlip" aria-pressed="false" title="One variant at a time, full width (← → or 1–6 to flip)">Flip</button>
+  </div>
   <button id="none">None of these</button>
   <button class="primary" id="use" disabled>Use this</button>
 </div>
 
+  <nav class="flipnav" id="flipnav" aria-label="Flip between variants"></nav>
   <section class="grid" id="grid" aria-label="Variants"></section>
 
   <section class="panel">
     <div class="card">
-      <h2>Fine-tune <span class="for" id="tuneFor"></span></h2>
+      <h2>Fine-tune <span class="for" id="tuneFor"></span><span class="spacer"></span>
+        <button class="small" id="pin" disabled title="Keep this exact state, so you can come back to it and compare">Pin</button></h2>
       <div class="sliders" id="sliders"><p class="empty">Pick a variant first, then adjust it here.</p></div>
+      <div class="pins" id="pins" aria-label="Pinned states"></div>
+      <div class="values" id="valuesRow" hidden><code id="valLine"></code><button class="small" id="copyVals">Copy values</button></div>
     </div>
     <div class="card">
       <h2>In your own words <span class="for">(optional, and the most useful part)</span></h2>
@@ -255,13 +295,13 @@
 
   /* ---------- selection + sliders ---------- */
   function select(id) {
-    state.sel = id;
+    state.sel = id; state.shown = id;
     for (const t of tiles) { const on = t.v.id === id; t.el.classList.toggle('sel', on); t.el.querySelector('.pick').setAttribute('aria-pressed', String(on)); }
     const v = V.find((x) => x.id === id);
     $('tuneFor').textContent = `· ${id}: ${v.term}`;
-    $('use').disabled = false;
+    $('use').disabled = false; $('pin').disabled = false;
     $('status').textContent = `${id} picked: ${v.term}. Fine-tune below, then Use this.`;
-    renderSliders(); persist();
+    renderSliders(); showView(); persist();
   }
   const fmt = (val, step) => { const d = String(step).includes('.') ? String(step).split('.')[1].length : 0; return (+val).toFixed(Math.min(d, 3)); };
   function renderSliders() {
@@ -270,16 +310,87 @@
     if (!cs.length) { box.innerHTML = '<p class="empty">No sliders for this comparison.</p>'; return; }
     const t = tiles.find((x) => x.v.id === state.sel);
     for (const c of cs) {
+      if (c.seed) {   // generator pages: a seed is drawn, not slid
+        const cur = state.values[state.sel][c.path] ?? state.base[c.path] ?? 1;
+        const d = document.createElement('div'); d.className = 'sl';
+        d.innerHTML = `<div class="row"><label>${esc(c.term)}</label><output>#${esc(cur)}</output></div>
+          <div class="sub">${esc(c.plain || 'a new random draw with the same settings')}</div>
+          <div class="seed"><button class="small" data-seed>New variation (N)</button></div>`;
+        d.querySelector('[data-seed]').onclick = () => newSeed();
+        box.appendChild(d);
+        continue;
+      }
       const cur = state.values[state.sel][c.path] ?? state.base[c.path] ?? c.min;
       const id = 'sl-' + c.path.replace(/[^a-z0-9]/gi, '-');
       const d = document.createElement('div'); d.className = 'sl';
       d.innerHTML = `<div class="row"><label for="${id}">${esc(c.term)}</label><output for="${id}">${fmt(cur, c.step || 0.01)}${esc(c.unit || '')}</output></div>
         <div class="sub">${esc(c.plain || '')}</div><input id="${id}" type="range" min="${c.min}" max="${c.max}" step="${c.step || 0.01}" value="${cur}">`;
       const input = d.querySelector('input'), o = d.querySelector('output');
-      input.oninput = () => { const val = +input.value; state.values[state.sel][c.path] = val; o.textContent = fmt(val, c.step || 0.01) + (c.unit || ''); applyTo(t.frame, { [c.path]: val }); persist(); };
+      input.oninput = () => { const val = +input.value; state.values[state.sel][c.path] = val; o.textContent = fmt(val, c.step || 0.01) + (c.unit || ''); applyTo(t.frame, { [c.path]: val }); valuesLine(); persist(); };
       box.appendChild(d);
     }
+    valuesLine();
   }
+  const finalValues = (id) => ({ ...state.base, ...state.values[id] });
+  const valText = (vals) => Object.entries(vals).map(([k, v]) => `${k}: ${v}${ctl[k] && ctl[k].unit ? ctl[k].unit : ''}`).join(' · ');
+  function valuesLine() {
+    const vals = state.sel ? finalValues(state.sel) : {};
+    $('valuesRow').hidden = !Object.keys(vals).length;
+    $('valLine').textContent = valText(vals); $('valLine').title = valText(vals);
+  }
+  $('copyVals').onclick = async () => {
+    try { await navigator.clipboard.writeText($('valLine').textContent); toast('Values copied.'); } catch (e) { toast('Copy failed: select the line and copy it by hand.'); }
+  };
+  const seedCtl = (C.controls || []).find((c) => c.seed);
+  function newSeed() {
+    if (!seedCtl || !state.sel) return;
+    const t = tiles.find((x) => x.v.id === state.sel);
+    const val = 1 + Math.floor(Math.random() * 2147483646);
+    state.values[state.sel][seedCtl.path] = val; applyTo(t.frame, { [seedCtl.path]: val }); renderSliders(); persist();
+  }
+
+  /* ---------- pins: exact states to come back to ---------- */
+  state.pins = [];
+  function renderPins() {
+    const box = $('pins'); box.innerHTML = '';
+    state.pins.forEach((p, i) => {
+      const v = V.find((x) => x.id === p.id);
+      const el = document.createElement('span'); el.className = 'pinchip';
+      el.innerHTML = `<button title="${esc(valText(p.values))}">Pin ${p.n} · ${esc(p.id)} ${esc(v ? v.term : '')}</button><button class="x" aria-label="Remove pin ${p.n}">×</button>`;
+      el.firstChild.onclick = () => { const t = tiles.find((x) => x.v.id === p.id); if (!t) return;
+        const reset = Object.fromEntries((C.controls || []).filter((c) => c.path in state.base).map((c) => [c.path, state.base[c.path]]));
+        state.values[p.id] = { ...p.values }; applyTo(t.frame, { ...reset, ...p.values }); select(p.id); toast(`Pin ${p.n} restored.`); };
+      el.lastChild.onclick = () => { state.pins.splice(i, 1); renderPins(); persist(); };
+      box.appendChild(el);
+    });
+  }
+  $('pin').onclick = () => {
+    if (!state.sel) return;
+    const n = (state.pins.reduce((m, p) => Math.max(m, p.n), 0)) + 1;
+    state.pins.push({ n, id: state.sel, values: { ...state.values[state.sel] } }); renderPins(); persist();
+  };
+
+  /* ---------- view: tiles or flip (one at a time, full width, instant) ---------- */
+  const hp = new URLSearchParams(location.hash.slice(1));
+  let view = ['tiles', 'flip'].includes(hp.get('view')) ? hp.get('view') : (C.view === 'flip' ? 'flip' : 'tiles');
+  state.shown = V.some((x) => x.id === hp.get('v')) ? hp.get('v') : (V[0] && V[0].id);
+  for (const v of V) {
+    const b = document.createElement('button'); b.dataset.id = v.id;
+    b.innerHTML = `<b>${esc(v.id)}</b> ${esc(v.term)}`; b.onclick = () => select(v.id);
+    $('flipnav').appendChild(b);
+  }
+  $('flipnav').insertAdjacentHTML('beforeend', `<span class="keys">← → or 1–${V.length} to flip</span>`);
+  function showView() {
+    $('grid').classList.toggle('flip', view === 'flip'); $('flipnav').classList.toggle('on', view === 'flip');
+    $('vTiles').setAttribute('aria-pressed', String(view === 'tiles')); $('vFlip').setAttribute('aria-pressed', String(view === 'flip'));
+    for (const t of tiles) t.el.classList.toggle('shown', t.v.id === state.shown);
+    for (const b of $('flipnav').querySelectorAll('button')) b.setAttribute('aria-current', String(b.dataset.id === state.shown));
+    const q = new URLSearchParams(); q.set('view', view); if (state.shown) q.set('v', state.shown);
+    history.replaceState(null, '', '#' + q.toString());
+  }
+  $('vTiles').onclick = () => { view = 'tiles'; showView(); };
+  $('vFlip').onclick = () => { view = 'flip'; showView(); if ($('flipnav').getBoundingClientRect().top < 0) $('flipnav').scrollIntoView({ block: 'start' }); };
+  showView();
 
   /* ---------- odd one out (repertory-grid style) ---------- */
   for (const v of V) {
@@ -306,6 +417,8 @@
       variant_set: none ? null : (v.set || {}), fine_tuned: changed, final_values: none ? null : { ...state.base, ...state.values[v.id] },
       none_of_these: !!none, odd_one_out: state.odd ? { id: state.odd, term: V.find((x) => x.id === state.odd).term, why: $('oddWhy').value.trim() } : null,
       words: $('words').value.trim(), variants: V.map((x) => ({ id: x.id, term: x.term })),
+      pins: state.pins.map((p) => ({ n: p.n, id: p.id, term: (V.find((x) => x.id === p.id) || {}).term || null, values: { ...state.base, ...p.values } })),
+      view,
     };
   }
   function chatText(d) {
@@ -315,6 +428,7 @@
     L.push(d.none_of_these ? 'Picked: none of these' : `Picked: ${d.picked} = ${d.picked_term}`);
     const ft = Object.entries(d.fine_tuned || {});
     if (ft.length) L.push('Fine-tuned: ' + ft.map(([k, v]) => `${k}=${v}`).join(', '));
+    for (const p of d.pins || []) L.push(`Pin ${p.n}: ${p.id} (${p.term}) ` + Object.entries(p.values).map(([k, v]) => `${k}=${v}`).join(', '));
     return L.join('\n');
   }
   async function save(none) {
@@ -326,24 +440,34 @@
 
   /* ---------- autosave: picks, sliders and words survive a reload ---------- */
   const store = VT.store(location.pathname + '::' + (C.title || C.source || ''));
-  const snapshot = () => ({ sel: state.sel, values: state.values, odd: state.odd, why: $('oddWhy').value, words: $('words').value });
+  const snapshot = () => ({ sel: state.sel, values: state.values, odd: state.odd, why: $('oddWhy').value, words: $('words').value, pins: state.pins });
   function persist() { store.save(snapshot()); }
   function persistNow() { store.saveNow(snapshot()); }
   let tt; function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 5200); }
   $('use').onclick = () => save(false);
   $('none').onclick = () => save(true);
-  // digits 1–6 pick a tile (letters are taken by the review overlay: T, E, B)
-  addEventListener('keydown', (e) => { if (e.target.matches('textarea,input') || e.metaKey || e.ctrlKey || e.altKey) return; const i = '123456'.indexOf(e.key); if (i >= 0 && V[i]) select(V[i].id); });
+  // digits 1–6 pick a tile, ← → step through them, N draws a new seed (T, E, B are taken by the review overlay)
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('textarea,input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const i = '123456'.indexOf(e.key); if (i >= 0 && V[i]) return select(V[i].id);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const k = Math.max(0, V.findIndex((x) => x.id === (state.sel || state.shown)));
+      const j = (k + (e.key === 'ArrowRight' ? 1 : -1) + V.length) % V.length;
+      e.preventDefault(); return select(V[j].id);
+    }
+    if ((e.key === 'n' || e.key === 'N') && seedCtl) newSeed();
+  });
   const saved = store.load();
   if (saved) {
     for (const [id, vals] of Object.entries(saved.values || {})) if (state.values[id]) Object.assign(state.values[id], vals);
     $('words').value = saved.words || ''; $('oddWhy').value = saved.why || '';
+    state.pins = Array.isArray(saved.pins) ? saved.pins : []; renderPins();
     if (saved.odd && V.some((x) => x.id === saved.odd)) { const c = [...$('oddRow').querySelectorAll('.chip')].find((x) => x.textContent === saved.odd); if (c) c.click(); }
     if (saved.sel && V.some((x) => x.id === saved.sel)) select(saved.sel);
-    if (saved.sel || saved.words) toast('Your earlier pick and words are restored.');
+    if (saved.sel || saved.words || state.pins.length) toast('Your earlier pick, pins and words are restored.');
   }
   $('clear').onclick = () => {
-    if (!confirm('Clear your pick, slider changes and words?')) return;
+    if (!confirm('Clear your pick, slider changes, pins and words?')) return;
     store.clear(); location.reload();
   };
   VT.mountBadge($('vtBadge'));

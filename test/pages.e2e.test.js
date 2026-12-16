@@ -55,9 +55,10 @@ test('compare page and reference card save through Sticky, and result.py reads t
 
   const srv = await start({ root: dir });
   let browser;
-  try { browser = await pw.chromium.launch(); } catch (e) {
-    try { browser = await pw.chromium.launch({ channel: 'chrome' }); } catch (_) { await srv.close(); return t.skip('no Chromium for Playwright'); }
+  for (const opts of [{}, { channel: 'chrome' }, { channel: 'msedge' }]) {
+    try { browser = await pw.chromium.launch(opts); break; } catch (_) { /* next */ }
   }
+  if (!browser) { await srv.close(); return t.skip('no Chromium, Chrome or Edge for Playwright'); }
   try {
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
     const errors = [];
@@ -73,7 +74,23 @@ test('compare page and reference card save through Sticky, and result.py reads t
     const tileOverlay = await page.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => f.contentDocument.querySelector('script[data-review-token]')));
     assert.strictEqual(tileOverlay, false, 'headless=1 keeps the note overlay out of the tiles');
     await page.keyboard.press('2');
+    // flip view: one variant at a time, arrows step through, the view is kept in the URL hash
+    await page.locator('#vFlip').click();
+    const visible = () => page.evaluate(() => [...document.querySelectorAll('.tile')].filter((t) => t.offsetParent).map((t) => t.dataset.id));
+    assert.deepStrictEqual(await visible(), ['B']);
+    await page.keyboard.press('ArrowRight');
+    assert.deepStrictEqual(await visible(), ['C']);
+    assert.match(await page.evaluate(() => location.hash), /view=flip&v=C/);
+    await page.keyboard.press('2');
+    await page.locator('#vTiles').click();
+    assert.strictEqual((await visible()).length, 4);
+    // pin a state, move on, restore it
     await page.locator('#sl---elevation').fill('0.7');
+    await page.locator('#pin').click();
+    await page.locator('#sl---elevation').fill('0.2');
+    await page.locator('.pinchip button').first().click();
+    assert.strictEqual(await page.locator('#sl---elevation').inputValue(), '0.7');
+    assert.match(await page.locator('#valLine').textContent(), /--elevation: 0\.7/);
     await page.locator('#words').fill('it should lift off the page');
     await page.locator('#use').click();
     const choice = path.join(dir, '.review', 'plan-card.compare', 'choice.json');
@@ -82,18 +99,20 @@ test('compare page and reference card save through Sticky, and result.py reads t
     assert.match(out, /PICKED: B = Elevation/);
     assert.match(out, /FINE-TUNED: --elevation=0\.7/);
     assert.match(out, /THEIR WORDS: it should lift off the page/);
+    assert.match(out, /PIN 1: B = Elevation .*--elevation=0\.7/);
 
     // ---- reference card: Keep / Avoid save as brief.json
     await page.goto(srv.urlFor(ref));
     await page.waitForSelector('.seg');
     await page.locator('.seg').nth(0).locator('button.keep').click();
+    await page.locator('.t.kept .why').fill('it feels engineered');
     await page.locator('.seg').nth(3).locator('button.avoid').click();
     await page.locator('#overall').fill('calm, but it should feel engineered');
     await page.locator('#save').click();
     const brief = path.join(dir, '.review', 'poster.reference', 'brief.json');
     await until(() => fs.existsSync(brief));
     const b = result(ref);
-    assert.match(b, /KEEP \(1\): Typography: Tight tracking/);
+    assert.match(b, /KEEP \(1\): Typography: Tight tracking \(why: it feels engineered\)/);
     assert.match(b, /AVOID \(1\): Typography: Serif display type/);
     assert.match(b, /OVERALL: calm, but it should feel engineered/);
     assert.deepStrictEqual(errors, []);

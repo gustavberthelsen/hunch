@@ -40,22 +40,27 @@ def check_compare(c, out_dir):
             fail(f"variant {v.get('id')}: no 'src' and no top-level 'source'")
         if not (out_dir / src.split("?")[0]).exists():
             fail(f"source not found next to the output: {src}")
+    if c.get("view", "tiles") not in ("tiles", "flip"):
+        fail("view is 'tiles' or 'flip'")
     for k in c.get("controls", []):
-        for f in ("path", "term", "min", "max"):
+        for f in ("path", "term") if k.get("seed") else ("path", "term", "min", "max"):
             if f not in k:
                 fail(f"control needs '{f}': {k}")
-        if k["min"] >= k["max"]:
+        if not k.get("seed") and k["min"] >= k["max"]:
             fail(f"control {k['path']}: min must be below max")
+    if sum(1 for k in c.get("controls", []) if k.get("seed")) > 1:
+        fail("use at most one seed control")
     for h in c.get("hooks", []):
         if not (isinstance(h, list) and len(h) == 2):
             fail("hooks are [prefix, functionPath] pairs, e.g. [\"APP.shape\", \"rebuild\"]")
 
 
 def check_reference(c, out_dir):
-    if not c.get("image"):
-        fail("reference needs 'image'")
-    if not (out_dir / c["image"]).exists():
-        fail(f"image not found next to the output: {c['image']}")
+    if c.get("image"):
+        if not (out_dir / c["image"]).exists():
+            fail(f"image not found next to the output: {c['image']}")
+    elif c.get("regions"):
+        fail("regions need an 'image' (a card without an image, for a vibe, has no regions)")
     if not c.get("dimensions"):
         fail("reference needs 'dimensions'")
     rid = {r.get("id") for r in c.get("regions", [])}

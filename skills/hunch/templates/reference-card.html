@@ -81,6 +81,12 @@
     font:inherit;font-size:14px;padding:10px 12px;outline:none;resize:vertical}
   .mine:focus{border-color:var(--blue)}
   .overall{min-height:88px}
+  .t .why{grid-column:1 / -1;margin-top:0;min-height:40px;padding:8px 12px;display:none}
+  .t.kept .why{display:block}
+  /* a card for a vibe: no image, no pointing */
+  .layout.noimg{grid-template-columns:minmax(0,1fr);max-width:920px}
+  .layout.noimg .viz{position:static}
+  .layout.noimg .stage,.layout.noimg .tools{display:none}
   .points .p{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--border)}
   .points .p:first-child{border-top:0}
   .points .p input{flex:1;min-height:40px}
@@ -183,7 +189,8 @@
   $('title').textContent = C.title || 'Reference';
   $('summary').innerHTML = C.summary ? esc(C.summary).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') : '';
   if (C.said) $('summary').innerHTML += ` <br>You said: <b>“${esc(C.said)}”</b>`;
-  $('img').src = C.image || ''; $('img').alt = C.alt || C.title || 'Reference image';
+  if (C.image) { $('img').src = C.image; $('img').alt = C.alt || C.title || 'Reference image'; }
+  else { document.querySelector('.layout').classList.add('noimg'); $('eyebrow').textContent = C.eyebrow || 'Reference card · from your words'; }
 
   /* ---------- regions (fractions 0..1 of the image) ---------- */
   const ov = $('ov'), stage = $('stage'), R = C.regions || [];
@@ -209,7 +216,7 @@
   }
 
   /* ---------- dimensions + terms ---------- */
-  const choice = {}, words = {}, segBtns = {}, mineEls = {};
+  const choice = {}, words = {}, segBtns = {}, mineEls = {}, whys = {}, whyEls = {};
   const KEYS = ['keep', 'dont_care', 'avoid'];
   const D = C.dimensions || [];
   let total = 0;
@@ -226,6 +233,10 @@
         <div class="seg" role="group" aria-label="${esc(t.term)}">
           <button class="keep" aria-pressed="false">Keep</button><button class="meh" aria-pressed="false">Don't care</button><button class="avoid" aria-pressed="false">Avoid</button></div>`;
       row.onmouseenter = () => hot(t.regions || []); row.onmouseleave = () => hot([]);
+      const why = document.createElement('input'); why.className = 'mine why';
+      why.placeholder = 'Why keep it? (optional: "it feels engineered")'; why.setAttribute('aria-label', `Why keep ${t.term}`);
+      why.oninput = () => { whys[key] = why.value.trim(); persist(); };
+      row.appendChild(why); whyEls[key] = why;
       const btns = row.querySelectorAll('.seg button');
       segBtns[key] = btns;
       btns.forEach((b, i) => b.onclick = () => {
@@ -242,7 +253,11 @@
     card.appendChild(mine);
     $('dims').appendChild(card);
   }
-  function paintSeg(key) { const btns = segBtns[key]; if (btns) btns.forEach((x, j) => x.setAttribute('aria-pressed', String(choice[key] === KEYS[j]))); }
+  function paintSeg(key) {
+    const btns = segBtns[key]; if (!btns) return;
+    btns.forEach((x, j) => x.setAttribute('aria-pressed', String(choice[key] === KEYS[j])));
+    btns[0].closest('.t').classList.toggle('kept', choice[key] === 'keep');
+  }
   function progress() {
     const n = Object.values(choice).filter(Boolean).length;
     $('status').textContent = `${n} of ${total} decided`; $('meter').style.width = (total ? n / total * 100 : 0) + '%';
@@ -309,7 +324,8 @@
   /* ---------- export ---------- */
   function brief() {
     const pick = (v) => D.flatMap((d) => (d.terms || []).filter((t) => choice[d.name + '::' + t.term] === v)
-      .map((t) => ({ dimension: d.name, term: t.term, prompt: t.prompt || t.term, near_miss: !!t.near_miss })));
+      .map((t) => { const k = d.name + '::' + t.term, o = { dimension: d.name, term: t.term, prompt: t.prompt || t.term, near_miss: !!t.near_miss };
+        if (v === 'keep' && whys[k]) o.why = whys[k]; return o; }));
     const undecided = D.flatMap((d) => (d.terms || []).filter((t) => !choice[d.name + '::' + t.term]).map((t) => `${d.name}: ${t.term}`));
     return { kind: 'brief', title: C.title || null, image: C.image || null, said: C.said || null,
       keep: pick('keep'), avoid: pick('avoid'), dont_care: pick('dont_care'), undecided,
@@ -328,7 +344,7 @@
   }
   function chatText(b) {
     const L = [`[reference brief "${VT.filePath()}"]${b.title ? ' ' + b.title : ''}`];
-    const list = (xs) => xs.map((k) => `${k.dimension}: ${k.term}${k.near_miss ? ' (near miss)' : ''}`).join('; ');
+    const list = (xs) => xs.map((k) => `${k.dimension}: ${k.term}${k.near_miss ? ' (near miss)' : ''}${k.why ? ' (why: ' + k.why + ')' : ''}`).join('; ');
     for (const [d, w] of Object.entries(b.words)) L.push(`My words, ${d}: ${w}`);
     if (b.overall) L.push(`Overall: ${b.overall}`);
     for (const p of b.points) L.push(`P${p.n} ${p.verdict === 'avoid' ? 'NOT this' : 'want this'} [${p.box.join(', ')}]${p.note ? ': ' + p.note : ''}`);
@@ -349,7 +365,7 @@
 
   /* ---------- autosave: marks and comments survive a reload ---------- */
   const store = VT.store(location.pathname + '::' + (C.title || C.image || ''));
-  const snapshot = () => ({ choice, words, overall: $('overall').value, points: points.map(({ box, verdict, note }) => ({ box, verdict, note })) });
+  const snapshot = () => ({ choice, words, whys, overall: $('overall').value, points: points.map(({ box, verdict, note }) => ({ box, verdict, note })) });
   function persist() { store.save(snapshot()); }
   function persistNow() { store.saveNow(snapshot()); }
   $('overall').addEventListener('input', persist);
@@ -357,6 +373,7 @@
   if (saved) {
     for (const [k, v] of Object.entries(saved.choice || {})) if (v && segBtns[k]) { choice[k] = v; paintSeg(k); }
     for (const [d, w] of Object.entries(saved.words || {})) if (mineEls[d]) { mineEls[d].value = w; words[d] = (w || '').trim(); }
+    for (const [k, w] of Object.entries(saved.whys || {})) if (whyEls[k]) { whyEls[k].value = w; whys[k] = (w || '').trim(); }
     $('overall').value = saved.overall || '';
     for (const p of saved.points || []) addPoint(p);
     renderPoints(); progress();
@@ -366,6 +383,7 @@
     if (!confirm('Clear all marks and comments on this card?')) return;
     for (const k of Object.keys(choice)) { delete choice[k]; paintSeg(k); }
     for (const [d, el] of Object.entries(mineEls)) { el.value = ''; delete words[d]; }
+    for (const [k, el] of Object.entries(whyEls)) { el.value = ''; delete whys[k]; }
     $('overall').value = ''; points.splice(0).forEach((p) => p._els.forEach((el) => el.remove()));
     renderPoints(); progress(); store.clear();
   };

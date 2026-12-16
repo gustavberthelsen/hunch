@@ -19,6 +19,7 @@ Common feedback words and what they usually mean. Check `lexicon.md` first: thei
 | soft / sharp | edge softness, blur, corner radius (Form) · contrast at edges (Light) · type weight and serif (Typography) |
 | alive / static | motion (idle animation, parallax) · organic variation vs uniform repetition (Form/Texture) |
 | like the reference | ask *which aspect*: go to Mode A on the reference |
+| a bit / slightly / subtle / much | a size word, not a meaning: check the lexicon's Magnitude words table, apply directly (Polish nudges in SKILL.md) |
 
 ## 2. 3D and generative visuals
 
@@ -75,3 +76,19 @@ Common feedback words and what they usually mean. Check `lexicon.md` first: thei
 **Layout**: overview → detail · filter bar · card grid · alignment of axes across charts · reading order (Z / F pattern)
 
 **Colour**: categorical vs sequential vs diverging palette · colour-blind safe · semantic red/green (use sparingly)
+
+## 6. Origin / process (all contexts)
+
+A look often comes from the process that made it: the limits of that process *are* the style. One process name carries a whole set of consistent constraints into a prompt, so offer 1–3 of these first on a reference card, each with what it does to the look, plus a near miss from a neighbouring tradition. Pair a label with the concrete qualities you see; never use it alone.
+
+**Printing**: risograph (2–3 flat spot inks, slight misregistration, grainy fills) · screen print (bold flat colour, hard edges, layered inks) · letterpress (ink squeeze at edges, slight bite into paper) · halftone (tone made of dots of varying size) · etching / engraving (tone built from fine parallel and crossing lines) · linocut / woodcut (chunky carved marks, white gouges) · cyanotype (Prussian blue on white, soft edges)
+
+**Drawing & technical**: hatching / stippling (tone from lines or dots) · technical drawing / blueprint (thin even lines, construction lines, labels) · topographic contours (nested lines of equal height) · pen plotter (one continuous even line weight, machine-perfect paths) · sketch (loose, overdrawn lines)
+
+**Construction & 3D**: string art / ruled surface (curves made of many straight lines) · wireframe / CAD (edges only, even grid) · low-poly (few flat facets) · physically based render (realistic materials, soft global light) · clay render (one matte material, soft shadows) · voxel (built from cubes)
+
+**Photography & film**: film grain · long exposure (motion blurred into streaks) · cross-processing (shifted, high-contrast colour) · studio sweep (seamless background, controlled soft light) · macro (extreme close-up, shallow focus) · flash on (hard frontal light, dark falloff)
+
+**Digital**: dithering (tone from a pattern of few colours) · pixel art (visible square pixels, limited palette) · ASCII / text art · glitch (displaced slices, channel shifts) · vector flat (clean shapes, no texture)
+
+**Design traditions**: Swiss / International style (strict grid, one grotesk, asymmetric, much white) · Bauhaus (primary colours, basic geometric shapes) · brutalist web (default-looking type, raw borders, visible structure) · editorial / magazine (big type contrast, columns, pull quotes) · skeuomorphic (imitates real materials and controls) · Dieter Rams-style industrial (quiet, functional, one accent colour)
