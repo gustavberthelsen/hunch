@@ -177,6 +177,7 @@
   .bar .viewseg button[aria-pressed="true"]{background:var(--glass);color:var(--text);box-shadow:0 0 0 1px var(--border)}
   .flipnav{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}
   .flipnav.on{display:flex}
+  .flipnav{scroll-margin-top:84px}
   .flipnav button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--glass-2);color:var(--muted);
     font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px}
   .flipnav button b{color:var(--text)}
@@ -581,7 +582,7 @@ window.VT = (() => {
     history.replaceState(null, '', '#' + q.toString());
   }
   $('vTiles').onclick = () => { view = 'tiles'; showView(); };
-  $('vFlip').onclick = () => { view = 'flip'; showView(); };
+  $('vFlip').onclick = () => { view = 'flip'; showView(); if ($('flipnav').getBoundingClientRect().top < 0) $('flipnav').scrollIntoView({ block: 'start' }); };
   showView();
 
   /* ---------- odd one out (repertory-grid style) ---------- */
