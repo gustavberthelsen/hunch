@@ -43,7 +43,7 @@ class LexiconTest(Tmp):
     def test_default_folder_is_home_dot_hunch(self):
         env = dict(os.environ, HOME=str(self.tmp), USERPROFILE=str(self.tmp))
         env.pop("HUNCH_DIR", None)
-        r = subprocess.run([sys.executable, str(SCRIPTS / "lexicon.py"), "where"], capture_output=True, text=True, env=env)
+        r = subprocess.run([sys.executable, str(SCRIPTS / "lexicon.py"), "where"], capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(Path(r.stdout.strip()), self.tmp / ".hunch")
 
     def test_find_creates_folder_on_first_use(self):

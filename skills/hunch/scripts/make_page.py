@@ -10,6 +10,10 @@ Paths inside the config (source, image) are relative to the output file.
 import argparse, json, sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):                      # UTF-8 output on every OS (Windows pipes default to cp1252)
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 HERE = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATES = {"compare": HERE / "compare.html", "reference": HERE / "reference-card.html"}
 MARK = '<script id="config" type="application/json">/*__CONFIG__*/</script>'

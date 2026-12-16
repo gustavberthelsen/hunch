@@ -13,6 +13,10 @@ Exit codes: 0 = link sent to VS Code · 4 = Sticky missing or older than 0.3.0 (
 import argparse, base64, os, platform, re, shutil, subprocess, sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):                      # UTF-8 output on every OS (Windows pipes default to cp1252)
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 EXT_ID = "gustavberthelsen.sticky"
 MIN = (0, 3, 0)
 STICKY = "https://github.com/gustavberthelsen/sticky/releases/latest"

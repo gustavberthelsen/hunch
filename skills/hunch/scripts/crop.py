@@ -11,6 +11,10 @@ Without --out the crop goes to the system temp folder (printed). Never edits the
 import argparse, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):                      # UTF-8 output on every OS (Windows pipes default to cp1252)
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 try:
     from PIL import Image
 except ImportError:

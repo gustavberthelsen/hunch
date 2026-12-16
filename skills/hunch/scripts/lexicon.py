@@ -20,6 +20,10 @@ folder first if it doesn't exist yet.
 import argparse, datetime, os, re, shutil, sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr):                      # UTF-8 output on every OS (Windows pipes default to cp1252)
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 STARTERS = ("lexicon.md", "taste-profile.md", "glossary.html")
 CONF_ORDER = {"LOW": 0, "MED": 1, "HIGH": 2}

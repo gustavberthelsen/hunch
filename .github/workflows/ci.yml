@@ -36,8 +36,6 @@ jobs:
           python -m py_compile skills/hunch/scripts/*.py test/*.py
           for f in .claude-plugin/*.json examples/*.json; do python -m json.tool "$f" > /dev/null; done
       - name: Script tests
-        env:
-          PYTHONIOENCODING: utf-8
         run: python -m unittest discover test -v
 
   examples:
