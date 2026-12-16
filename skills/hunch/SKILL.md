@@ -67,7 +67,7 @@ Don't open a page for something a single question settles. Don't ask a word ques
    - `box` = `[x, y, w, h]` as fractions of the image. Measure from crops, not guesses. Draw 3–6 regions for the parts that carry the look; terms about the whole image (palette, negative space) need no region. `plain` = at most ~14 words of everyday language, in the user's language. `prompt` = the build-prompt fragment for when they keep the term. `summary` is one or two sentences; `**bold**` works in it.
    - `"image"` is a path **relative to the output page**, not to the config. Build the page in the same folder as the image. If the image is outside the project (e.g. in Downloads), copy it into the project first, because Sticky only opens files inside an open folder.
    - `python3 "${CLAUDE_SKILL_DIR}/scripts/make_page.py" reference --config cfg.json --out "<image dir>/<name>.reference.html"`, then keep the config (see "Keep the config").
-   - A full example: `${CLAUDE_SKILL_DIR}/../../examples/poster.reference.json`.
+   - A full example: `examples/poster.reference.json` in the Hunch repo (in a plugin install: `${CLAUDE_SKILL_DIR}/../../examples/`; otherwise https://github.com/gustavberthelsen/hunch/tree/main/examples).
 4. **Open it yourself** (see "Opening pages"), and tell them in 2 lines: mark Keep / Don't care / Avoid, use **Point at something** for anything they like but can't name, then press **Save brief** and say "done".
 5. **Read the result:** `result.py --file "<card>.html"`. For every **point** box, run `crop.py` and look at it, then name it: that's the translation. Present the result: kept terms → build prompt, avoided terms → explicit negatives, points → "P1 is *thin-film iridescence*: the oil-slick sheen on the fold. Right?"
 6. **Teach-back**, then build. Write lexicon entries (see "After every translation").
@@ -76,10 +76,10 @@ Don't open a page for something a single question settles. Don't ask a word ques
 
 1. **Pick 1 dimension** (2 at most) that the feedback most likely concerns, and the 3–4 readings of it. Example for "looks flat" on a card UI: *elevation* (it floats) · *tonal contrast* (wider dark-to-light range) · *glass layering* (colour behind a frosted surface) · current. Always include **current** as a baseline unless it's obviously wrong.
 2. **Make the variants parametric.** The page loads the same source N times in iframes and sets values in each. The source must expose its parameters:
-   - Simplest: add a tiny hook to the source: `window.__tweak = { apply(o){…}, get(path){…}, ready: true }`. For CSS pages, `apply` sets CSS custom properties: `for (const k in o) document.documentElement.style.setProperty(k, o[k])`, with paths like `--radius` and `"unit": "px"` on the control. See `examples/plan-card.html`.
+   - Simplest: add a tiny hook to the source: `window.__tweak = { apply(o){…}, get(path){…}, ready: true }`. For CSS pages, `apply` sets CSS custom properties: `for (const k in o) document.documentElement.style.setProperty(k, o[k])`, with paths like `--radius` and `"unit": "px"` on the control. See `examples/plan-card.html` in the Hunch repo.
    - For a JS app with a settings object (e.g. three.js), use dotted `path`s into `window` (`"APP.look.rim"`) plus `hooks`: `[prefix, functionPath]` pairs called after a matching path changes (`[["APP.shape", "rebuild"], ["*", "render"]]`). Pages that expose `window.camera` and `window.controls` get a "rotate together" toggle.
    - Or give each variant its own `src` file (static alternatives; sliders then don't apply).
-3. Config (full example: `${CLAUDE_SKILL_DIR}/../../examples/plan-card.compare.json`):
+3. Config (full example: `examples/plan-card.compare.json` in the Hunch repo, next to `plan-card.html`):
    ```json
    {
      "title": "Plan card: what does 'flat' mean?",

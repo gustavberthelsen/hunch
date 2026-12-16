@@ -22,6 +22,14 @@ Not affiliated with Anthropic.
    /plugin marketplace add gustavberthelsen/hunch
    /plugin install hunch@hunch
    ```
+**If your organisation only allows approved plugin marketplaces**, install Hunch as personal skills instead (same skills, no marketplace):
+```
+git clone https://github.com/gustavberthelsen/hunch
+cp -R hunch/skills/hunch hunch/skills/hunch-review ~/.claude/skills/
+mkdir -p ~/.claude/commands && cp hunch/commands/*.md ~/.claude/commands/
+```
+The commands are then `/deconstruct` and `/compare` (without the `hunch:` prefix). To update, `git pull` and copy again. Check your organisation's rules for personal skills first.
+
 Needs Python 3. Optional extras:
 - Screenshot check of compare pages: `npm install -g playwright-core && npx playwright install chromium-headless-shell` (Google Chrome or Edge also works as the browser).
 - Zooming into parts of a reference on Windows/Linux: `python3 -m pip install pillow` (macOS uses the built-in `sips`).
