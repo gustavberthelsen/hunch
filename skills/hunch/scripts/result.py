@@ -51,12 +51,16 @@ def main():
         if d.get("odd_one_out"):
             oo = d["odd_one_out"]
             print(f"ODD ONE OUT: {oo['id']} ({oo['term']}) because: {oo.get('why') or '-'}")
+        for pin in d.get("pins") or []:
+            vals = ", ".join(f"{k}={v}" for k, v in (pin.get("values") or {}).items())
+            print(f"PIN {pin.get('n')}: {pin.get('id')} = {pin.get('term')}  {vals}")
         print(f"SAID BEFORE: {d.get('said') or '-'}")
         print(f"THEIR WORDS: {d.get('words') or '-'}")
     else:
         for k in ("keep", "avoid", "dont_care"):
             items = d.get(k) or []
-            print(f"{k.upper()} ({len(items)}): " + "; ".join(f"{i['dimension']}: {i['term']}" for i in items))
+            print(f"{k.upper()} ({len(items)}): " + "; ".join(
+                f"{i['dimension']}: {i['term']}" + (f" (why: {i['why']})" if i.get("why") else "") for i in items))
         print(f"UNDECIDED ({len(d.get('undecided') or [])}): " + "; ".join(d.get("undecided") or []))
         for dim, w in (d.get("words") or {}).items():
             print(f"WORDS · {dim}: {w}")

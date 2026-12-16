@@ -89,30 +89,98 @@ class LexiconTest(Tmp):
         prof.write_text(prof.read_text() + "\n| Keep | x | web | stable | lexicon #1 |\n")
         self.assertIn("READY FOR THE TASTE PROFILE (0)", self.lex("promote").stdout)
 
-    def test_rounds_and_old_lexicons_without_the_table(self):
+    def test_rounds_split_misread_and_polish(self):
         self.assertIn("no feedback rounds", self.lex("rounds").stdout)
-        self.lex("rounds", "--task", "hero", "--n", "3", "--context", "3d")
-        self.lex("rounds", "--task", "card", "--n", "1")
-        self.assertIn("2.0 rounds on average over 2 tasks", self.lex("rounds").stdout)
-        self.assertEqual(self.lex("rounds", "--task", "x", "--n", "zero", ok=False).returncode, 1)
-        # a lexicon from before the "Feedback rounds" table, with a personal column name: both still work
+        self.lex("rounds", "--task", "hero", "--misread", "2", "--polish", "4", "--context", "3d")
+        self.lex("rounds", "--task", "card", "--misread", "0", "--polish", "2")
+        out = self.lex("rounds").stdout
+        self.assertIn("1.0 misread", out)
+        self.assertIn("4.0 rounds in all, on average over 2 tasks", out)
+        self.assertEqual(self.lex("rounds", "--task", "x", "--misread", "zero", ok=False).returncode, 1)
+        self.assertIn("--misread", self.lex("rounds", "--task", "x", "--n", "2", ok=False).stderr)
+        self.assertIn("--misread", self.lex("rounds", "--task", "x", ok=False).stderr)
+
+    def test_why_not_edit_retire(self):
+        self.lex("add", "--says", "flat", "--means", "no rim light", "--context", "3d", "--evidence", "e",
+                 "--why", "inferred: edges should separate from the dark", "--not", "low contrast")
+        out = self.lex("find", "flat").stdout
+        self.assertIn("Why: inferred: edges should separate", out)
+        self.assertIn("Not (rejected readings): low contrast", out)
+        self.lex("bump", "1", "--why", "I want to see the form turn away", "--not", "no shadow")
+        self.lex("bump", "1", "--not", "Low contrast")              # already listed: not repeated
+        out = self.lex("bump", "1").stdout
+        self.assertIn("Why: I want to see the form turn away", out)
+        self.assertIn("low contrast · no shadow", out)
+        self.assertNotIn("Low contrast", out)
+        self.assertIn("NEEDS A CONFIRMED WHY", self.lex("add", "--says", "busy", "--means", "m", "--context", "web",
+                      "--evidence", "e").stdout + self._promote_after_bumps(2))
+        self.assertIn("Means (technical terms): too many accents",
+                      self.lex("edit", "2", "--means", "too many accents").stdout)
+        self.assertEqual(self.lex("edit", "2", ok=False).returncode, 1)
+        self.assertIn("retired #2", self.lex("retire", "2", "--note", "one-off: moved to the project brief").stdout)
+        self.assertNotIn("busy", self.lex("list").stdout)
+        text = (self.tmp / "data" / "lexicon.md").read_text(encoding="utf-8")
+        self.assertIn('| 2 | "busy" | too many accents | web | one-off: moved to the project brief |', text)
+        self.assertIn("added #3", self.lex("add", "--says", "x", "--means", "y", "--context", "web", "--evidence", "e").stdout,
+                      "a retired number is never reused")
+
+    def _promote_after_bumps(self, n):
+        for _ in range(3):
+            self.lex("bump", str(n))
+        return self.lex("promote").stdout
+
+    def test_calibrate_and_find_size_words(self):
+        self.lex("calibrate", "--phrase", "a bit", "--means", "~10%: radius 16→14px", "--context", "web", "--evidence", "card")
+        out = self.lex("calibrate", "--phrase", "A bit", "--means", "~15%: gap 24→20px", "--context", "web", "--evidence", "grid").stdout
+        self.assertIn("~10%: radius 16→14px; ~15%: gap 24→20px", out)
+        found = self.lex("find", "make", "it", "a", "bit", "smaller", "--context", "web").stdout
+        self.assertIn("MAGNITUDE", found)
+        self.assertIn("Count: 2", found)
+        self.assertNotIn("MAGNITUDE", self.lex("find", "a", "bit", "--context", "3d").stdout)
+
+    def test_exemplars(self):
+        self.assertIn("no exemplars", self.lex("exemplar").stdout)
+        self.assertEqual(self.lex("exemplar", "--path", "a.html", ok=False).returncode, 1)
+        self.assertIn("added exemplar #1", self.lex("exemplar", "--path", "hero.html", "--what", "line treatment",
+                                                    "--context", "3d").stdout)
+        self.lex("exemplar", "--path", "pricing.html", "--what", "type scale", "--context", "web")
+        out = self.lex("exemplar", "--context", "web").stdout
+        self.assertIn("pricing.html", out)
+        self.assertNotIn("hero.html", out)
+
+    def test_old_lexicons_migrate_without_losing_data(self):
+        # a 0.1 lexicon: no Why/Not, an old-style rounds table, a personal column name, an escaped pipe
         old = self.tmp / "old.md"
         old.write_text("# Mine\n\nIntro kept as is.\n\n## Phrases\n\n| # | Alex says | Means (technical terms) | Context | Evidence | Count | Conf | Last |\n"
-                       "|---|---|---|---|---|---|---|---|\n| 1 | \"flat\" | no depth | 3d | e | 1 | MED | 2026-01-01 |\n\n"
+                       "|---|---|---|---|---|---|---|---|\n| 1 | \"flat\" | no depth \\| no rim | 3d | e | 1 | MED | 2026-01-01 |\n\n"
                        "## Words that worked\n\n| # | Term | Effect | Context | Evidence |\n|---|---|---|---|---|\n\n"
-                       "## Ambiguous phrases\n\n| Phrase | Competing meanings | Seen |\n|---|---|---|\n", encoding="utf-8")
+                       "## Ambiguous phrases\n\n| Phrase | Competing meanings | Seen |\n|---|---|---|\n\n"
+                       "## Feedback rounds (per visual task)\n\n| Date | Task | Rounds | Context |\n|---|---|---|---|\n"
+                       "| 2026-01-01 | old | 3 | web |\n", encoding="utf-8")
         before = old.read_bytes()
         r = run("lexicon.py", "find", "flat", "--file", old)
         self.assertIn("Alex says: \"flat\"", r.stdout)
-        run("lexicon.py", "rounds", "--file", old)
+        self.assertIn("misread not logged · 3.0 rounds in all", run("lexicon.py", "rounds", "--file", old).stdout)
+        run("lexicon.py", "exemplar", "--file", old)
         self.assertEqual(old.read_bytes(), before, "reading never writes")
-        r = run("lexicon.py", "rounds", "--task", "t", "--n", "2", "--file", old)
-        self.assertEqual(r.returncode, 0, r.stderr)
+        r = run("lexicon.py", "migrate", "--file", old)
+        self.assertIn("Why and Not", r.stdout)
         text = old.read_text(encoding="utf-8")
         self.assertTrue(text.startswith("# Mine\n\nIntro kept as is.\n"))
-        self.assertIn("## Feedback rounds", text)
-        self.assertIn("| t | 2 |", text)
+        self.assertIn("| # | Alex says | Means (technical terms) | Why | Not (rejected readings) | Context |", text)
+        self.assertIn('| 1 | "flat" | no depth \\| no rim |  |  | 3d | e | 1 | MED | 2026-01-01 |', text)
+        self.assertIn("| Date | Task | Rounds | Misread | Polish | Context |", text)
+        self.assertIn("| 2026-01-01 | old | 3 |  |  | web |", text)
+        for h in ("## Magnitude words", "## Exemplars", "## Retired"):
+            self.assertIn(h, text)
         self.assertNotIn("\r", text)
+        self.assertIn("already up to date", run("lexicon.py", "migrate", "--file", old).stdout)
+        r = run("lexicon.py", "rounds", "--task", "t", "--misread", "1", "--polish", "1", "--file", old)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("| t | 2 | 1 | 1 |", old.read_text(encoding="utf-8"))
+        r = run("lexicon.py", "bump", "1", "--why", "because", "--file", old)
+        self.assertIn("Why: because", r.stdout)
+        self.assertIn("Means (technical terms): no depth \\| no rim", r.stdout)
 
 
 class MakePageTest(Tmp):
@@ -138,6 +206,16 @@ class MakePageTest(Tmp):
         self.assertIn("<\\/script><b>x", page)
         self.assertEqual(self.build("reference", self.example("poster.reference.json"), "p.reference.html").returncode, 0)
 
+    def test_generator_seed_view_and_vibe_card(self):
+        cmp = self.example("plan-card.compare.json")
+        cfg = dict(cmp, view="flip", controls=cmp["controls"] + [{"path": "seed", "term": "Variation", "seed": True}])
+        self.assertEqual(self.build("compare", cfg, "g.compare.html").returncode, 0)
+        ref = self.example("poster.reference.json")
+        vibe = {k: v for k, v in ref.items() if k not in ("image", "regions")}
+        vibe["dimensions"] = [{"name": d["name"], "terms": [{kk: vv for kk, vv in t.items() if kk != "regions"} for t in d["terms"]]}
+                              for d in ref["dimensions"]]
+        r = self.build("reference", vibe, "v.reference.html")
+        self.assertEqual(r.returncode, 0, r.stderr)
     def test_validation(self):
         cmp = self.example("plan-card.compare.json")
         bad = [
@@ -146,6 +224,8 @@ class MakePageTest(Tmp):
             ("compare", dict(cmp, variants=[dict(v, id="A") for v in cmp["variants"]]), "unique 'id'"),
             ("compare", dict(cmp, controls=[{"path": "--x", "term": "X", "min": 1, "max": 1}]), "min must be below max"),
             ("compare", dict(cmp, hooks=["render"]), "hooks are"),
+            ("compare", dict(cmp, view="grid"), "view is"),
+            ("compare", dict(cmp, controls=[{"path": "s", "term": "S", "seed": True}, {"path": "t", "term": "T", "seed": True}]), "one seed"),
         ]
         ref = self.example("poster.reference.json")
         bad += [
@@ -153,6 +233,7 @@ class MakePageTest(Tmp):
             ("reference", dict(ref, regions=[{"id": 1, "box": [0.8, 0.1, 0.5, 0.1]}]), "runs off the image"),
             ("reference", dict(ref, regions=[{"id": 1, "box": [0.1, 0.1, 2, 0.1]}]), "fractions"),
             ("reference", dict(ref, regions=[]), "unknown region"),
+            ("reference", {k: v for k, v in ref.items() if k != "image"}, "regions need an 'image'"),
         ]
         for kind, cfg, msg in bad:
             r = self.build(kind, cfg, "x.html")
@@ -175,18 +256,19 @@ class ResultTest(Tmp):
     def test_choice(self):
         p = self.save("a.compare.html", "choice", {"picked": "B", "picked_term": "Elevation", "picked_plain": "floats",
                       "fine_tuned": {"--elevation": 0.7}, "said": "flat", "words": "it should lift off",
-                      "odd_one_out": {"id": "C", "term": "Tonal contrast", "why": "too dark"}})
+                      "odd_one_out": {"id": "C", "term": "Tonal contrast", "why": "too dark"},
+                      "pins": [{"n": 1, "id": "B", "term": "Elevation", "values": {"--elevation": 0.4}}]})
         out = run("result.py", "--file", p).stdout
         for s in ("PICKED: B = Elevation  (floats)", "FINE-TUNED: --elevation=0.7", "ODD ONE OUT: C (Tonal contrast) because: too dark",
-                  "SAID BEFORE: flat", "THEIR WORDS: it should lift off"):
+                  "SAID BEFORE: flat", "THEIR WORDS: it should lift off", "PIN 1: B = Elevation  --elevation=0.4"):
             self.assertIn(s, out)
 
     def test_brief_and_downloaded_file(self):
-        data = {"keep": [{"dimension": "Typography", "term": "Tight tracking"}], "avoid": [{"dimension": "Surface", "term": "Drop shadow"}],
+        data = {"keep": [{"dimension": "Typography", "term": "Tight tracking", "why": "feels engineered"}], "avoid": [{"dimension": "Surface", "term": "Drop shadow"}],
                 "dont_care": [], "undecided": ["Grain"], "words": {"Typography": "big and tight"}, "overall": "calm",
                 "points": [{"n": 1, "verdict": "keep", "box": [0.1, 0.1, 0.2, 0.2], "note": "this glow"}]}
         out = run("result.py", "--file", self.save("p.reference.html", "brief", data)).stdout
-        for s in ("KEEP (1): Typography: Tight tracking", "AVOID (1): Surface: Drop shadow", "UNDECIDED (1): Grain",
+        for s in ("KEEP (1): Typography: Tight tracking (why: feels engineered)", "AVOID (1): Surface: Drop shadow", "UNDECIDED (1): Grain",
                   "WORDS · Typography: big and tight", "OVERALL: calm", "POINT P1 keep"):
             self.assertIn(s, out)
         dl = self.tmp / "poster.brief.json"

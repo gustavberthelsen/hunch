@@ -6,11 +6,11 @@
 
 A Claude Code plugin with three ways in:
 
-- **Reference card** (`/hunch:deconstruct <image>`): Claude breaks an image you like into named qualities (*tight tracking*, *backdrop blur*, *low-key palette*…), each with a plain-language line and a few deliberate *near misses*. You mark each one **Keep / Don't care / Avoid**, or drag a box around "this bit" when you can't name it. Claude names it for you.
-- **Compare page** (`/hunch:compare`, or offered when your feedback is vague): 2–4 labelled variants of what Claude built, side by side, each testing one meaning of your words ("flat" → *elevation*, *tonal contrast*, *glass layering*), with sliders named after the vocabulary.
+- **Reference card** (`/hunch:deconstruct <image>`): Claude breaks an image you like into named qualities (*tight tracking*, *backdrop blur*, *low-key palette*…), starting with the process or tradition that makes the look (*risograph*, *string art*, *Swiss style*), each with a plain-language line and a few deliberate *near misses*. You mark each one **Keep / Don't care / Avoid** (and can say why you keep it), or drag a box around "this bit" when you can't name it. Claude names it for you. No image, only a vibe? Claude works out the visual language behind it and puts the rules on a card the same way, before anything is built.
+- **Compare page** (`/hunch:compare`, or offered when your feedback is vague): 2–4 labelled variants of what Claude built, each testing one meaning of your words ("flat" → *elevation*, *tonal contrast*, *glass layering*), with sliders named after the vocabulary. See them side by side, or **flip** through them one at a time at full size (best for UI, where spacing only reads at real size). **Pin** a slider state to come back to it. For 3D or generative work that two rounds haven't settled, the same page becomes a **generator**: a *New variation* button, knobs named after your kept terms, pins for the good ones.
 - **One multiple-choice question** in chat, when words are enough to separate the readings.
 
-Everything you pick lands in your **Visual Lexicon**, a plain Markdown file of *what you say → what you mean*. A meaning confirmed three times is used without asking. `/hunch-review` turns repeated picks into a taste profile and tracks how many feedback rounds a visual task takes, which is the number that should go down.
+Everything you pick lands in your **Visual Lexicon**, a plain Markdown file of *what you say → what you mean*, with **why** (in your words) and what you **don't** mean (the readings you turned down). It also learns what your size words mean ("a bit" = about 12%) and keeps a shelf of results you approved, so Claude can start from them. A meaning confirmed three times is used without asking. `/hunch-review` turns repeated picks into a taste profile (each line with its reason), moves one-off notes out of the lexicon, and tracks how often Claude misread you, which is the number that should go down. Polish rounds don't count against it: refining is normal.
 
 Not affiliated with Anthropic.
 
@@ -41,9 +41,10 @@ Needs Python 3. Optional extras:
 | You have… | Say | What happens |
 |---|---|---|
 | A reference image you like but can't describe | `/hunch:deconstruct poster.png` (`/hunch-deconstruct` in a personal-skill install) | A reference card opens in a Sticky tab. Mark Keep / Don't care / Avoid, point at anything you can't name, press **Save brief**, say "done" |
-| Vague feedback on something Claude built | just say it ("looks flat", "not quite right", "more premium"), or `/hunch:compare` (`/hunch-compare`) | One quick question, or a compare page: pick the closest (keys 1–4), fine-tune with the sliders, press **Use this** |
+| Vague feedback on something Claude built | just say it ("looks flat", "not quite right", "more premium"), or `/hunch:compare` (`/hunch-compare`) | One quick question, or a compare page: pick the closest (keys 1–4, ← →, or Flip for full size), fine-tune with the sliders, Pin what's worth keeping, press **Use this** |
 | A word on the tip of your tongue | open `glossary.html` in your data folder | A visual dictionary: every word with a live demo and a less↔more slider, searchable by feeling ("glow", "busy", "flat") |
-| A week of picks | `/hunch-review` | Repeated meanings become stable taste-profile lines (you approve each one), contradictions get resolved, and the feedback-rounds trend is shown |
+| Small tweaks ("a bit smaller", "slightly warmer") | just say it | No page, no question: Claude applies it and remembers how big "a bit" was for you |
+| A week of picks | `/hunch-review` | Repeated meanings become stable taste-profile lines with their reasons (you approve each one), contradictions get resolved, one-off rows are tidied away, and the misread trend is shown |
 
 Before any visual work, Claude checks your lexicon first, and says back how it reads your words: *"Reading 'flat' as missing elevation, like last time. Not touching the colours."*
 
@@ -52,7 +53,7 @@ Try it without your own files: the [examples/](examples/) folder has a compare p
 ### Make your other skills use it (optional)
 Add a line like this to your `CLAUDE.md`, so Claude checks the lexicon even when Hunch isn't triggered:
 ```
-Before visual or design work, run the hunch skill's Step 0: look up my words in the Visual Lexicon and read the matching taste-profile sections.
+Before visual or design work, run the hunch skill's Step 0: look up my words in the Visual Lexicon, read the matching taste-profile sections, and check the exemplars.
 ```
 
 ## Your data
@@ -64,12 +65,12 @@ Your lexicon lives in one folder, created on first use: **`~/.hunch/`**, or wher
 
 | File | What it is | Who writes it |
 |---|---|---|
-| `lexicon.md` | What you say → what you mean (count, confidence, evidence), words that worked in prompts, ambiguous phrases, feedback rounds | Claude, after every translation |
-| `taste-profile.md` | Your stable likes and dislikes by dimension (form, light, typography…) | `/hunch-review`, with your approval |
+| `lexicon.md` | What you say → what you mean (why, what you don't mean, count, confidence, evidence), words that worked in prompts, ambiguous phrases, magnitude words, exemplars, feedback rounds (misread vs polish), retired rows | Claude, after every translation |
+| `taste-profile.md` | Your stable likes and dislikes by dimension (form, light, typography…), each with its reason | `/hunch-review`, with your approval |
 | `glossary.html` | Visual dictionary with live demos. Starts with 18 terms; Claude adds the words you pick | Claude |
 | `crops/` | Example crops from your references, used by the glossary | Claude |
 
-All plain text you can read and edit. Results of each page are saved next to it in `.review/<page>/choice.json` or `brief.json` (add `.review/` to `.gitignore` if you like).
+All plain text you can read and edit. Updating from 0.1? Your lexicon gets the new columns and tables the first time Claude writes to it (or run `lexicon.py migrate`); nothing in it is lost. Results of each page are saved next to it in `.review/<page>/choice.json` or `brief.json` (add `.review/` to `.gitignore` if you like).
 
 ## How it works
 
@@ -99,16 +100,17 @@ Everything stays on your machine. Pages are served by Sticky on `127.0.0.1` with
 
 ## Development
 ```
-skills/hunch/          the skill: SKILL.md, VOCABULARY.md, scripts/, templates/ (pages + data-folder starters)
+skills/hunch/          the skill: SKILL.md (routing, memory), MODE_A.md / MODE_B.md (page steps), VOCABULARY.md, scripts/, templates/
 skills/hunch-review/   the periodic review skill
 commands/              /hunch:deconstruct, /hunch:compare
 scripts/               install_personal.py (personal-skill install), build_site.js
 examples/              plan-card (compare) and poster (reference card), with configs and built pages
-test/                  python -m unittest discover test · node --test test/pages.e2e.test.js
+test/                  python -m unittest discover test · node --test test/pages.e2e.test.js · scenarios.md (routing checks)
 docs/                  launch page: docs/src/index.html → node scripts/build_site.js → docs/index.html
 ```
 - `python3 -m unittest discover test` runs the script tests.
 - `node --test test/pages.e2e.test.js` drives the example pages in a browser through Sticky's server. It needs a Sticky checkout (`STICKY_DIR`, or `../sticky`) and Playwright (`PLAYWRIGHT_MODULE`), and skips itself without them.
+- After changing `SKILL.md` or a mode file, walk through `test/scenarios.md` in a fresh session: a skill is only as good as what it makes Claude do.
 - After changing a template or an example config, rebuild the examples: `python3 skills/hunch/scripts/make_page.py compare --config examples/plan-card.compare.json --out examples/plan-card.compare.html` (and `reference` for the poster). CI checks they are up to date.
 - To try the plugin from a local checkout: `/plugin marketplace add ./path/to/hunch`.
 - Releases: bump the version in `.claude-plugin/plugin.json`, update `CHANGELOG.md`, then push a `v<version>` tag.
