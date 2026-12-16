@@ -1,6 +1,6 @@
 {
   "name": "hunch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn 'I know it when I see it' into the right design words: reference cards, side-by-side compare pages and a personal visual lexicon that learns what your words mean. Pages open and save in the Sticky VS Code extension.",
   "author": { "name": "gustavberthelsen" },
   "homepage": "https://github.com/gustavberthelsen/hunch",

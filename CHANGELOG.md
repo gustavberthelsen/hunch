@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- **Install on machines that block plugin marketplaces:** `scripts/install_personal.py` installs the skills and commands as personal skills on macOS, Windows and Linux (`--dry-run`, `--uninstall`, never overwrites what it didn't create). The README and launch page now show both ways side by side.
+- In a personal-skill install the commands are `/hunch-deconstruct` and `/hunch-compare`, so they can't collide with other `/compare` commands.
+
 ## 0.1.0
 
 First public release.

@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           for f in skills/hunch/scripts/shoot.mjs scripts/*.js test/*.js skills/hunch/templates/deliver.js; do node --check "$f"; done
-          python -m py_compile skills/hunch/scripts/*.py test/*.py
+          python -m py_compile skills/hunch/scripts/*.py scripts/*.py test/*.py
           for f in .claude-plugin/*.json examples/*.json; do python -m json.tool "$f" > /dev/null; done
       - name: Script tests
         run: python -m unittest discover test -v

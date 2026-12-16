@@ -216,5 +216,68 @@ class CropAndOpenTest(Tmp):
         self.assertNotEqual(run("open_page.py", self.tmp / "x.css", "--print").returncode, 0)
 
 
+class InstallPersonalTest(Tmp):
+    """scripts/install_personal.py: the install path for machines that block plugin marketplaces."""
+
+    def install(self, *args):
+        claude = self.tmp / "home" / ".claude"
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "install_personal.py"), "--claude-dir", str(claude), *args],
+                           capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        return r, claude
+
+    def test_install_update_uninstall(self):
+        r, claude = self.install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for f in ("skills/hunch/SKILL.md", "skills/hunch/scripts/lexicon.py", "skills/hunch/templates/compare.html",
+                  "skills/hunch-review/SKILL.md", "commands/hunch-deconstruct.md", "commands/hunch-compare.md"):
+            self.assertTrue((claude / f).is_file(), f)
+        self.assertFalse((claude / "commands" / "compare.md").exists(), "must not take the generic /compare name")
+        # the installed copy runs from where it landed
+        env = dict(os.environ, HUNCH_DIR=str(self.tmp / "data"))
+        w = subprocess.run([sys.executable, str(claude / "skills/hunch/scripts/lexicon.py"), "where"], capture_output=True,
+                           text=True, encoding="utf-8", env=env)
+        self.assertEqual(w.stdout.strip(), str(self.tmp / "data"))
+        # update: runs again, drops files that were removed from the repo
+        (claude / "skills/hunch/stale.txt").write_text("x")
+        r, _ = self.install()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse((claude / "skills/hunch/stale.txt").exists())
+        # uninstall removes everything it wrote and nothing else
+        (claude / "commands" / "mine.md").write_text("keep me")
+        r, _ = self.install("--uninstall")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(sorted(p.name for p in claude.rglob("*") if p.is_file()), ["mine.md"])
+
+    def test_dry_run_changes_nothing(self):
+        r, claude = self.install("--dry-run")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("install", r.stdout)
+        self.assertFalse(claude.exists())
+
+    def test_refuses_foreign_folder_and_file(self):
+        r, claude = self.install("--dry-run")
+        (claude / "skills" / "hunch").mkdir(parents=True)
+        (claude / "skills" / "hunch" / "SKILL.md").write_text("someone else's")
+        r, _ = self.install()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("already exists", r.stderr)
+        self.assertEqual((claude / "skills" / "hunch" / "SKILL.md").read_text(), "someone else's")
+        self.assertFalse((claude / "commands" / "hunch-compare.md").exists(), "nothing else is installed after a refusal")
+        r, _ = self.install("--force")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("name: hunch", (claude / "skills" / "hunch" / "SKILL.md").read_text())
+
+    def test_foreign_command_is_kept(self):
+        r, claude = self.install()
+        (claude / "commands" / "hunch-compare.md").write_text("mine")
+        # a fresh install (marker lost) must not overwrite or delete a command it doesn't own
+        (claude / "skills" / "hunch" / ".installed-by-hunch").write_text("{}")
+        r, _ = self.install()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual((claude / "commands" / "hunch-compare.md").read_text(), "mine")
+        r, _ = self.install("--uninstall")
+        self.assertEqual((claude / "commands" / "hunch-compare.md").read_text(), "mine")
+
+
 if __name__ == "__main__":
     unittest.main()
