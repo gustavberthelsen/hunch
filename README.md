@@ -16,19 +16,21 @@ Not affiliated with Anthropic.
 
 ## Install
 
-1. **Sticky** (VS Code extension, 0.3.0 or later), which shows the pages and saves your picks: download `sticky-<version>.vsix` from [Sticky's latest release](https://github.com/gustavberthelsen/sticky/releases/latest), then in VS Code: Command Palette → **Extensions: Install from VSIX…**.
-2. **Hunch**, in Claude Code:
+1. **Sticky** (VS Code extension, 0.3.0 or later), which shows the pages and saves your picks: download `sticky-<version>.vsix` from [Sticky's latest release](https://github.com/gustavberthelsen/sticky/releases/latest), then in VS Code: Command Palette → **Extensions: Install from VSIX…**. Without it, pages still work but hand results over by clipboard.
+2. **Hunch**, in one of two ways. Pick **one**:
+
+   **A. As a plugin**, in Claude Code:
    ```
    /plugin marketplace add gustavberthelsen/hunch
    /plugin install hunch@hunch
    ```
-**If your organisation only allows approved plugin marketplaces**, install Hunch as personal skills instead (same skills, no marketplace):
-```
-git clone https://github.com/gustavberthelsen/hunch
-cp -R hunch/skills/hunch hunch/skills/hunch-review ~/.claude/skills/
-mkdir -p ~/.claude/commands && cp hunch/commands/*.md ~/.claude/commands/
-```
-The commands are then `/deconstruct` and `/compare` (without the `hunch:` prefix). To update, `git pull` and copy again. Check your organisation's rules for personal skills first.
+
+   **B. As personal skills**, if `/plugin marketplace add` says it is *blocked by enterprise policy* (your organisation only allows approved marketplaces). Same skills, no marketplace. In a terminal:
+   ```
+   git clone https://github.com/gustavberthelsen/hunch
+   python3 hunch/scripts/install_personal.py
+   ```
+   On Windows, use `py -3` instead of `python3`. Restart Claude Code afterwards. The commands are then `/hunch-deconstruct` and `/hunch-compare` (instead of `/hunch:deconstruct` and `/hunch:compare`; everything below works with either spelling). To update: `git pull` and run the script again. Remove it with `--uninstall`; `--dry-run` shows what it would do. The script never overwrites a skill or command it didn't create, unless you pass `--force`. Check your organisation's rules for personal skills first.
 
 Needs Python 3. Optional extras:
 - Screenshot check of compare pages: `npm install -g playwright-core && npx playwright install chromium-headless-shell` (Google Chrome or Edge also works as the browser).
@@ -38,8 +40,8 @@ Needs Python 3. Optional extras:
 
 | You have… | Say | What happens |
 |---|---|---|
-| A reference image you like but can't describe | `/hunch:deconstruct poster.png` | A reference card opens in a Sticky tab. Mark Keep / Don't care / Avoid, point at anything you can't name, press **Save brief**, say "done" |
-| Vague feedback on something Claude built | just say it ("looks flat", "not quite right", "more premium"), or `/hunch:compare` | One quick question, or a compare page: pick the closest (keys 1–4), fine-tune with the sliders, press **Use this** |
+| A reference image you like but can't describe | `/hunch:deconstruct poster.png` (`/hunch-deconstruct` in a personal-skill install) | A reference card opens in a Sticky tab. Mark Keep / Don't care / Avoid, point at anything you can't name, press **Save brief**, say "done" |
+| Vague feedback on something Claude built | just say it ("looks flat", "not quite right", "more premium"), or `/hunch:compare` (`/hunch-compare`) | One quick question, or a compare page: pick the closest (keys 1–4), fine-tune with the sliders, press **Use this** |
 | A word on the tip of your tongue | open `glossary.html` in your data folder | A visual dictionary: every word with a live demo and a less↔more slider, searchable by feeling ("glow", "busy", "flat") |
 | A week of picks | `/hunch-review` | Repeated meanings become stable taste-profile lines (you approve each one), contradictions get resolved, and the feedback-rounds trend is shown |
 
@@ -100,6 +102,7 @@ Everything stays on your machine. Pages are served by Sticky on `127.0.0.1` with
 skills/hunch/          the skill: SKILL.md, VOCABULARY.md, scripts/, templates/ (pages + data-folder starters)
 skills/hunch-review/   the periodic review skill
 commands/              /hunch:deconstruct, /hunch:compare
+scripts/               install_personal.py (personal-skill install), build_site.js
 examples/              plan-card (compare) and poster (reference card), with configs and built pages
 test/                  python -m unittest discover test · node --test test/pages.e2e.test.js
 docs/                  launch page: docs/src/index.html → node scripts/build_site.js → docs/index.html
