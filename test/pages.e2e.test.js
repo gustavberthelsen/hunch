@@ -104,9 +104,9 @@ test('compare page and reference card save through Sticky, and result.py reads t
     // ---- reference card: Keep / Avoid save as brief.json
     await page.goto(srv.urlFor(ref));
     await page.waitForSelector('.seg');
-    await page.locator('.seg').nth(0).locator('button.keep').click();
+    await page.locator('.seg').nth(2).locator('button.keep').click();   // after the 2 Origin terms
     await page.locator('.t.kept .why').fill('it feels engineered');
-    await page.locator('.seg').nth(3).locator('button.avoid').click();
+    await page.locator('.seg').nth(5).locator('button.avoid').click();
     await page.locator('#overall').fill('calm, but it should feel engineered');
     await page.locator('#save').click();
     const brief = path.join(dir, '.review', 'poster.reference', 'brief.json');

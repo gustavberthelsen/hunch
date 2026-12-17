@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Launch page redesigned** with its own look, so it no longer shares Sticky's template: a light, ruled editorial layout, an interactive "vague word → readings" demo in the hero, tabbed page views and graphite orbs. The page no longer bundles Hazeglow and contains no third-party code.
+- **Launch page covers 0.2:** a Flip view tab, pins, why and what you don't mean in the lexicon, Origin on the reference card, vibe-only cards, and misreads counted apart from polish. Screenshots refreshed (the reference example now starts with an Origin dimension).
+
 ## 0.2.0
 
 The lexicon remembers *why*, and Claude stops counting polish as failure.
